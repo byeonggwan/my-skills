@@ -12,6 +12,7 @@
 # 스킬: 범용 스킬만 추적한다.
 /skills/*
 !/skills/add-to-llm-wiki/
+!/skills/agent-work-digest/
 !/skills/big-brother/
 !/skills/building-decision-boards/
 !/skills/codex-verify/
