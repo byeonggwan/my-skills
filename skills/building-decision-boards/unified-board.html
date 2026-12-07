@@ -382,6 +382,12 @@ details ul { margin: 0; padding-left: 20px; }
 .done-box .tx { font-size: 16px; line-height: 1.6; }
 .done-box .pj { display: inline-block; margin-right: 6px; font-size: 13px; font-weight: 700; color: hsl(var(--secondary-foreground)); background: hsl(var(--secondary)); border-radius: 999px; padding: 0 8px; vertical-align: 1px; }
 .done-box .who { display: block; font-size: 14px; color: hsl(var(--muted-foreground)); }
+.art-wrap > summary { padding: 10px 16px; min-height: 44px; font-size: 16px; }
+.art-wrap > .inner { padding: 2px 16px 12px; color: hsl(var(--foreground)); }
+.art-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.art-list li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; }
+.art-list a { font-size: 16px; line-height: 1.55; color: hsl(var(--primary)); text-underline-offset: 3px; overflow-wrap: anywhere; }
+.art-list .at { font-size: 14px; color: hsl(var(--muted-foreground)); }
 @media (max-width: 600px) { .done-wrap > .inner { padding: 4px 14px 14px; } .done-box li { grid-template-columns: 44px minmax(0, 1fr); gap: 2px 8px; } }
 </style>
 
@@ -398,7 +404,7 @@ details ul { margin: 0; padding-left: 20px; }
   //   items/<id>     각 조율 세션이 ArtifactData로 올리는 결정 항목(올린 뒤에는 고치지 않음)
   //   projects/<key> 프로젝트 이름·순서·페이지 링크
   //   decisions/<id> 사용자가 고른 선택. 조율 세션이 routedAt·routedTo를 덧붙인다
-  //   status/<key>   조율 세션이 단계가 바뀔 때 통째로 다시 쓰는 자기 세션 목록(세션 현황 탭)
+  //   status/<key>   조율 세션이 단계가 바뀔 때 통째로 다시 쓰는 자기 세션 목록(세션 현황 탭. recentDone·artifacts 포함)
   var BOARD = { title: '통합 결정 대기함', reply: '통합 대기함 반영해' };
   var OLD_DAYS = 3;
   var STALE_MS = 2 * 3600 * 1000;  // 세션 현황 갱신이 이보다 오래되면 금색 경고
@@ -412,6 +418,7 @@ details ul { margin: 0; padding-left: 20px; }
   var STATUS = {};         // key -> status 문서
   var statusLoaded = false;
   var showAllDone = false;
+  var artOpen = {};        // 산출물 상자: 프로젝트 키 -> 펼침 여부(기본 접힘)
   var doneOpen = false;    // 최근 끝낸 일은 기본으로 접어 둔다(2026-12-07 사용자: 중요하지 않으니 적게, 접혀 있어도 됨)
   var autoPicked = false;  // 주소 해시 없이 열어 항목이 오기 전에 요약을 임시로 보인 상태
   var draft = {};
@@ -620,6 +627,17 @@ details ul { margin: 0; padding-left: 20px; }
     if (list.length > DONE_SHOW) html += '<button class="linkbtn" id="done-more">' + (showAllDone ? '줄이기' : '모두 보기 (' + list.length + '건)') + '</button>';
     return html + '</div></details>';
   }
+  // 산출물 색인: status 문서의 artifacts [{title, url, at}] → 묶음마다 접힌 상자(최신순, https만)
+  function renderArtifacts(key, d) {
+    var list = (Array.isArray(d.artifacts) ? d.artifacts : []).filter(function (a) {
+      return a && isStr(a.title) && isStr(a.url) && a.url.indexOf('https://') === 0;
+    }).slice().sort(function (a, b) { return (isStr(b.at) ? b.at : '') < (isStr(a.at) ? a.at : '') ? -1 : (isStr(b.at) ? b.at : '') > (isStr(a.at) ? a.at : '') ? 1 : 0; });
+    if (!list.length) return '';
+    return '<details class="art-wrap" data-art="' + esc(key) + '"' + (artOpen[key] ? ' open' : '') + '><summary>산출물 ' + list.length + '건</summary><div class="inner"><ul class="art-list">' +
+      list.map(function (a) {
+        return '<li><a href="' + esc(a.url) + '" target="_blank" rel="noopener">' + esc(a.title) + '</a>' + (isStr(a.at) && fmt(a.at) ? '<span class="at">' + esc(fmt(a.at)) + '</span>' : '') + '</li>';
+      }).join('') + '</ul></div></details>';
+  }
   function renderSessions() {
     var all = [], keys = sessionKeys();
     keys.forEach(function (k) { all = all.concat(sessionRows(k)); });
@@ -640,7 +658,7 @@ details ul { margin: 0; padding-left: 20px; }
       var t = Date.parse(d.updatedAt), old = isNaN(t) || Date.now() - t > STALE_MS;
       html += '<span class="fresh' + (old ? ' old' : '') + '">' + esc(isStr(d.writer) ? d.writer : '조율 세션') + ' · ' +
         (isNaN(t) ? '갱신 시각 없음' : esc(rel(d.updatedAt)) + ' 갱신' + (old ? ' (2시간 넘음)' : '')) + '</span></div>';
-      if (!rows.length) { html += '<p class="hint">진행 중인 세션이 없습니다.</p></section>'; return; }
+      if (!rows.length) { html += '<p class="hint">진행 중인 세션이 없습니다.</p>' + renderArtifacts(key, d) + '</section>'; return; }
       html += '<div class="slist">';
       rows.forEach(function (r) {
         var its = itemsFor(r);
@@ -653,7 +671,7 @@ details ul { margin: 0; padding-left: 20px; }
           its.map(function (it) { return '<button class="golink" data-go="d' + esc(it.id) + '">결정 대기: ' + esc(it.short) + '</button>'; }).join('') +
           '</div></div>';
       });
-      html += '</div></section>';
+      html += '</div>' + renderArtifacts(key, d) + '</section>';
     });
     return html + renderDone();
   }
@@ -792,6 +810,9 @@ details ul { margin: 0; padding-left: 20px; }
       if (more) more.addEventListener('click', function () { showAllDone = !showAllDone; render(); });
       var wrap = document.getElementById('done-wrap');
       if (wrap) wrap.addEventListener('toggle', function () { doneOpen = wrap.open; });
+      Array.prototype.forEach.call(panel.querySelectorAll('details[data-art]'), function (el) {
+        el.addEventListener('toggle', function () { artOpen[el.getAttribute('data-art')] = el.open; });
+      });
       return;
     }
     var it = current.charAt(0) === 'd' ? byId(current.slice(1)) : null;
