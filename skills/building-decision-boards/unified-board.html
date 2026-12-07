@@ -328,14 +328,50 @@ details ul { margin: 0; padding-left: 20px; }
 .bad { border: 1px solid hsl(var(--destructive) / .4); border-left: 3px solid hsl(var(--destructive)); border-radius: var(--radius); padding: 16px 20px; font-size: 16px; }
 .bad code { font-family: "IBM Plex Mono", monospace; font-size: 14px; }
 @media (max-width: 860px) { .grp { padding: 8px 8px 0; white-space: nowrap; align-self: center; } .plinks { display: none; } }
+
+/* 탭: 결정 / 세션 현황 (shadcn Tabs 모양: muted 바탕 위 활성 탭만 카드색) */
+.tabs { flex: none; display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; margin: 0 4px 12px; background: hsl(var(--muted)); border-radius: var(--radius); }
+.tab {
+  font: inherit; font-size: 15px; font-weight: 600; line-height: 1.4; color: hsl(var(--muted-foreground));
+  background: transparent; border: 0; border-radius: calc(var(--radius) - 2px); padding: 8px 10px; min-height: 44px; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px; white-space: nowrap;
+  transition: background-color var(--dur) ease, color var(--dur) ease;
+}
+.tab:hover { color: hsl(var(--foreground)); }
+.tab[aria-current="true"] { background: hsl(var(--card)); color: hsl(var(--foreground)); box-shadow: 0 1px 2px hsl(222 47% 11% / .08); }
+.tab .cnt { font-size: 13px; font-weight: 700; padding: 0 7px; border-radius: 999px; background: hsl(var(--secondary)); color: hsl(var(--secondary-foreground)); }
+.tab .cnt.hot { background: hsl(var(--warning-muted)); color: hsl(var(--warning)); }
+@media (max-width: 860px) { .tabs { margin: 0; grid-template-columns: auto auto; align-self: center; } }
+
+/* 세션 현황 */
+.sumline { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip.work { color: hsl(var(--primary)); background: hsl(var(--secondary)); border-color: hsl(var(--primary) / .3); }
+.chip.unread { color: hsl(var(--foreground)); background: transparent; border-color: hsl(var(--input)); }
+.chip.rest { color: hsl(var(--muted-foreground)); background: hsl(var(--muted)); border-color: transparent; }
+.chip.rest::before { opacity: .5; }
+.sgroup { display: flex; flex-direction: column; gap: 12px; scroll-margin-top: 24px; }
+.sgroup .ghead { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; }
+.sgroup .fresh { font-size: 15px; color: hsl(var(--muted-foreground)); line-height: 1.5; }
+.sgroup .fresh.old { color: hsl(var(--warning)); font-weight: 600; }
+.slist { display: flex; flex-direction: column; gap: 8px; }
+.srow {
+  background: hsl(var(--card)); color: hsl(var(--card-foreground));
+  border: 1px solid hsl(var(--border)); border-radius: var(--radius); padding: 14px 18px;
+  display: flex; flex-direction: column; gap: 4px; box-shadow: 0 1px 2px hsl(222 47% 11% / .04);
+}
+.srow.ask { border-left: 3px solid hsl(var(--warning)); }
+.srow.coord { background: hsl(var(--secondary) / .5); }
+.srow .top { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.srow .top b { font-size: 17px; font-weight: 700; line-height: 1.45; }
+.srow .memo { font-size: 16px; line-height: 1.6; }
+.srow .memo.none { color: hsl(var(--muted-foreground)); }
+.srow .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; font-size: 14px; color: hsl(var(--muted-foreground)); line-height: 1.5; }
+.srow .role { font-weight: 600; }
+.srow .golink { font: inherit; font-size: 14px; font-weight: 600; color: hsl(var(--warning)); background: hsl(var(--warning-muted)); border: 1px solid hsl(var(--warning) / .35); border-radius: 999px; padding: 2px 12px; min-height: 36px; cursor: pointer; }
+.srow .golink:hover { text-decoration: underline; }
+.hint { font-size: 16px; color: hsl(var(--muted-foreground)); }
 </style>
 
-<div class="app">
-  <nav class="rail" id="rail" aria-label="결정 목록">
-    <div class="brand"><b>결정 대기함</b><span></span></div>
-  </nav>
-  <div class="stage" id="stage"><section class="panel" id="panel" aria-live="polite"></section></div>
-</div>
 <div class="app">
   <nav class="rail" id="rail" aria-label="결정 목록">
     <div class="brand"><b>통합 결정 대기함</b><span></span></div>
@@ -349,13 +385,18 @@ details ul { margin: 0; padding-left: 20px; }
   //   items/<id>     각 조율 세션이 ArtifactData로 올리는 결정 항목(올린 뒤에는 고치지 않음)
   //   projects/<key> 프로젝트 이름·순서·페이지 링크
   //   decisions/<id> 사용자가 고른 선택. 조율 세션이 routedAt·routedTo를 덧붙인다
+  //   status/<key>   조율 세션이 단계가 바뀔 때 통째로 다시 쓰는 자기 세션 목록(세션 현황 탭)
   var BOARD = { title: '통합 결정 대기함', reply: '통합 대기함 반영해' };
   var OLD_DAYS = 3;
+  var STALE_MS = 2 * 3600 * 1000;  // 세션 현황 갱신이 이보다 오래되면 금색 경고
 
   var ITEMS = [];          // 정상 항목(프로젝트 순서 → 올린 시각 순)
   var BAD = [];            // 형식이 깨진 항목
   var PROJECTS = {};       // key -> {name, order, links}
   var state = {};          // id -> decisions 문서
+  var STATUS = {};         // key -> status 문서
+  var statusLoaded = false;
+  var autoPicked = false;  // 주소 해시 없이 열어 항목이 오기 전에 요약을 임시로 보인 상태
   var draft = {};
   var current = '';
   var db = null;
@@ -376,6 +417,14 @@ details ul { margin: 0; padding-left: 20px; }
   function optLabel(item, key) { for (var i = 0; i < item.options.length; i++) if (item.options[i].key === key) return item.options[i].label + ': ' + item.options[i].title; return key === 'other' ? '다른 의견' : ''; }
   function fmt(iso) { try { var d = new Date(iso); if (isNaN(d)) return ''; return (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); } catch (e) { return ''; } }
   function days(iso) { var t = Date.parse(iso); return isNaN(t) ? null : Math.floor((Date.now() - t) / 86400000); }
+  function rel(iso) {
+    var t = Date.parse(iso); if (isNaN(t)) return '';
+    var m = Math.floor((Date.now() - t) / 60000);
+    if (m < 1) return '방금'; if (m < 60) return m + '분 전';
+    var h = Math.floor(m / 60); if (h < 24) return h + '시간 전';
+    return Math.floor(h / 24) + '일 전';
+  }
+  function isSessions() { return current === 'sessions' || current.indexOf('sessions-') === 0; }
   function saveDraft() { try { localStorage.setItem('draft', JSON.stringify(draft)); } catch (e) {} }
   function projName(key) { return (PROJECTS[key] && isStr(PROJECTS[key].name)) ? PROJECTS[key].name : key; }
   function projOrder(key) { var o = PROJECTS[key] && PROJECTS[key].order; return typeof o === 'number' ? o : 999; }
@@ -420,7 +469,22 @@ details ul { margin: 0; padding-left: 20px; }
   function renderRail() {
     var rail = document.getElementById('rail');
     var sub = !itemsLoaded ? (dbState === 'off' ? '저장소에 연결되지 않았습니다' : '불러오는 중…') : (ITEMS.length ? ITEMS.length + '건이 답을 기다립니다' : '기다리는 결정이 없습니다');
-    var html = '<div class="brand"><b>' + esc(BOARD.title) + '</b><span>' + esc(sub) + '</span></div>';
+    var html = '<div class="brand"><b>' + esc(BOARD.title) + '</b><span>' + esc(isSessions() ? sessionSub() : sub) + '</span></div>';
+    var ask = countAsk();
+    html += '<div class="tabs" role="group" aria-label="보기">' +
+      '<button class="tab" data-go="decisions"' + (isSessions() ? '' : ' aria-current="true"') + '>결정<span class="cnt' + (ITEMS.length ? ' hot' : '') + '">' + ITEMS.length + '</span></button>' +
+      '<button class="tab" data-go="sessions"' + (isSessions() ? ' aria-current="true"' : '') + '>세션 현황' + (ask ? '<span class="cnt hot" title="답을 기다리는 세션">' + ask + '</span>' : '') + '</button></div>';
+    if (isSessions()) {
+      sessionKeys().forEach(function (key) {
+        var rows = sessionRows(key);
+        var n = rows.filter(isAsk).length;
+        html += '<button class="navbtn" data-go="sessions-' + esc(key) + '"' + (current === 'sessions-' + key ? ' aria-current="true"' : '') + '>' +
+          '<span class="t">' + esc(projName(key)) + '</span>' +
+          '<span class="s">' + (n ? '<span class="chip wait">답 대기 ' + n + '</span>' : '') + (STATUS[key] && Array.isArray(STATUS[key].sessions) ? '세션 ' + rows.length : '갱신 전') + '</span></button>';
+      });
+      rail.innerHTML = html;
+      return;
+    }
     projectKeys().forEach(function (key) {
       var mine = ITEMS.filter(function (it) { return it.project === key; });
       var bad = BAD.filter(function (it) { return it.project === key; });
@@ -444,6 +508,96 @@ details ul { margin: 0; padding-left: 20px; }
     rail.innerHTML = html;
   }
   function countDone() { var n = 0; ITEMS.forEach(function (it) { if (state[it.id] && state[it.id].choice) n++; }); return n; }
+
+  // ---- 세션 현황 ----
+  var STATE = {
+    needs_input: { label: '답 대기', cls: 'wait', rank: 0 },
+    working: { label: '작업 중', cls: 'work', rank: 1 },
+    unread: { label: '안 읽음', cls: 'unread', rank: 2 },
+    idle: { label: '쉬는 중', cls: 'rest', rank: 3 },
+    stopped: { label: '멈춤', cls: 'rest', rank: 4 }
+  };
+  var ROLE = { coordinator: '조율 세션', child: '', handed: '넘겨받은 세션' };
+  function sessionRows(key) {
+    var d = STATUS[key];
+    if (!d || !Array.isArray(d.sessions)) return [];
+    var rows = [];
+    d.sessions.forEach(function (r) {
+      if (!r || typeof r !== 'object' || !isStr(r.title)) return;
+      rows.push({ id: isStr(r.id) ? r.id : '', title: r.title, role: ROLE.hasOwnProperty(r.role) ? r.role : 'child',
+        state: STATE.hasOwnProperty(r.state) ? r.state : '', lastActivityAt: isStr(r.lastActivityAt) ? r.lastActivityAt : '',
+        waitsFor: isStr(r.waitsFor) ? r.waitsFor : '', note: isStr(r.note) ? r.note : '' });
+    });
+    rows.sort(function (a, b) {
+      var c = (a.role === 'coordinator' ? 0 : 1) - (b.role === 'coordinator' ? 0 : 1); if (c) return c;
+      var ra = isAsk(a) ? 0 : (STATE[a.state] ? STATE[a.state].rank : 5), rb = isAsk(b) ? 0 : (STATE[b.state] ? STATE[b.state].rank : 5);
+      if (ra !== rb) return ra - rb;
+      return (b.lastActivityAt || '') < (a.lastActivityAt || '') ? -1 : (b.lastActivityAt || '') > (a.lastActivityAt || '') ? 1 : 0;
+    });
+    return rows;
+  }
+  function isAsk(r) { return r.state === 'needs_input' || r.waitsFor === 'user'; }
+  function sessionKeys() {
+    var keys = Object.keys(PROJECTS);
+    Object.keys(STATUS).forEach(function (k) { if (keys.indexOf(k) < 0) keys.push(k); });
+    keys.sort(function (a, b) { return projOrder(a) - projOrder(b) || (a < b ? -1 : a > b ? 1 : 0); });
+    return keys;
+  }
+  function countAsk() { var n = 0; sessionKeys().forEach(function (k) { n += sessionRows(k).filter(isAsk).length; }); return n; }
+  function sessionSub() {
+    if (!statusLoaded) return dbState === 'off' ? '저장소에 연결되지 않았습니다' : '불러오는 중…';
+    var n = countAsk();
+    return n ? n + '개 세션이 답을 기다립니다' : '답을 기다리는 세션이 없습니다';
+  }
+  function issueKey(title) { var m = /^([A-Z][A-Z0-9]*-\d+)\b/.exec(title || ''); return m ? m[1] : ''; }
+  function itemsFor(row) {
+    var k = issueKey(row.title);
+    if (!k) return [];
+    var re = new RegExp('(^|[^A-Z0-9-])' + k + '(?![0-9])');
+    return ITEMS.filter(function (it) { return re.test(it.issue) || re.test(it.short); });
+  }
+  function stateChip(r) {
+    if (isAsk(r) && r.state !== 'needs_input') return '<span class="chip wait">답 대기</span>';
+    var s = STATE[r.state];
+    return s ? '<span class="chip ' + s.cls + '">' + s.label + '</span>' : '<span class="chip rest">알 수 없음</span>';
+  }
+  function renderSessions() {
+    var all = [], keys = sessionKeys();
+    keys.forEach(function (k) { all = all.concat(sessionRows(k)); });
+    var ask = all.filter(isAsk).length, work = all.filter(function (r) { return !isAsk(r) && r.state === 'working'; }).length;
+    var html = '<div class="crumb">세션 현황</div><h1>세션 현황</h1>' +
+      '<p class="hint">각 조율 세션이 단계가 바뀔 때(하위 세션 보고, 사용자 요청 처리, 세션 시작·보관) 자기 세션 목록을 다시 씁니다. 갱신 시각이 오래됐으면 실제와 다를 수 있습니다.</p>';
+    if (!statusLoaded) {
+      return html + '<div class="howto">' + (dbState === 'off' ? '저장소에 연결되지 않아 세션 현황을 불러오지 못했습니다. 페이지를 다시 열어 주세요.' : '세션 현황을 불러오는 중입니다…') + '</div>';
+    }
+    html += '<div class="sumline"><span class="chip wait">답 대기 ' + ask + '</span><span class="chip work">작업 중 ' + work + '</span><span class="chip rest">전체 ' + all.length + '</span></div>';
+    keys.forEach(function (key) {
+      var d = STATUS[key], rows = sessionRows(key);
+      html += '<section class="sgroup" id="grp-' + esc(key) + '"><div class="ghead"><h2>' + esc(projName(key)) + '</h2>';
+      if (!d || !Array.isArray(d.sessions)) {
+        html += '</div><p class="hint">아직 조율 세션이 세션 목록을 쓰지 않았습니다.</p></section>';
+        return;
+      }
+      var t = Date.parse(d.updatedAt), old = isNaN(t) || Date.now() - t > STALE_MS;
+      html += '<span class="fresh' + (old ? ' old' : '') + '">' + esc(isStr(d.writer) ? d.writer : '조율 세션') + ' · ' +
+        (isNaN(t) ? '갱신 시각 없음' : esc(rel(d.updatedAt)) + ' 갱신' + (old ? ' (2시간 넘음)' : '')) + '</span></div>';
+      if (!rows.length) { html += '<p class="hint">진행 중인 세션이 없습니다.</p></section>'; return; }
+      html += '<div class="slist">';
+      rows.forEach(function (r) {
+        var its = itemsFor(r);
+        html += '<div class="srow' + (isAsk(r) ? ' ask' : '') + (r.role === 'coordinator' ? ' coord' : '') + '">' +
+          '<div class="top">' + stateChip(r) + '<b>' + esc(r.title) + '</b></div>' +
+          '<span class="memo' + (r.note ? '' : ' none') + '">' + (r.note ? esc(r.note) : '메모 없음') + '</span>' +
+          '<div class="meta">' + (ROLE[r.role] ? '<span class="role">' + ROLE[r.role] + '</span>' : '') +
+          (r.lastActivityAt ? '<span>활동 ' + esc(rel(r.lastActivityAt)) + '</span>' : '') +
+          (r.waitsFor === 'coordinator' ? '<span>조율 세션 처리 대기</span>' : '') +
+          its.map(function (it) { return '<button class="golink" data-go="d' + esc(it.id) + '">결정 대기: ' + esc(it.short) + '</button>'; }).join('') +
+          '</div></div>';
+      });
+      html += '</div></section>';
+    });
+    return html;
+  }
 
   function figureImg(svg) { return '<img alt="" src="data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg) + '" style="max-width:100%;height:auto;display:block">'; }
 
@@ -569,9 +723,11 @@ details ul { margin: 0; padding-left: 20px; }
   function render() {
     if (current.charAt(0) === 'd' && itemsLoaded && !byId(current.slice(1))) current = ITEMS.length ? 'd' + ITEMS[0].id : 'summary';
     if (current.charAt(0) === 'b' && itemsLoaded && !badById(current.slice(1))) current = 'summary';
-    if (!current) current = ITEMS.length ? 'd' + ITEMS[0].id : 'summary';
+    if (!current) { current = ITEMS.length ? 'd' + ITEMS[0].id : 'summary'; autoPicked = !itemsLoaded; }
+    if (autoPicked && itemsLoaded) { autoPicked = false; if (current === 'summary' && ITEMS.length) current = 'd' + ITEMS[0].id; }
     renderRail();
     var panel = document.getElementById('panel');
+    if (isSessions()) { panel.innerHTML = renderSessions(); return; }
     var it = current.charAt(0) === 'd' ? byId(current.slice(1)) : null;
     var b = current.charAt(0) === 'b' ? badById(current.slice(1)) : null;
     panel.innerHTML = it ? renderItem(it) : b ? renderBad(b) : renderSummary();
@@ -624,11 +780,16 @@ details ul { margin: 0; padding-left: 20px; }
 
   function go(target) {
     if (!target) return;
+    if (target === 'decisions') target = ITEMS.length ? 'd' + ITEMS[0].id : 'summary';
     current = target;
     try { history.replaceState(null, '', '#' + target); } catch (e) {}
     render();
     if (target === 'summary') refreshSend();
     var stage = document.getElementById('stage'); if (stage) stage.scrollTop = 0;
+    if (target.indexOf('sessions-') === 0) {
+      var g = document.getElementById('grp-' + target.slice(9));
+      if (g && g.scrollIntoView) g.scrollIntoView({ block: 'start' });
+    }
   }
 
   document.addEventListener('click', function (e) {
@@ -642,6 +803,9 @@ details ul { margin: 0; padding-left: 20px; }
   }
 
   render();
+  if (current.indexOf('sessions-') === 0) go(current);
+  // 상대 시각("n분 전")이 낡지 않게 세션 현황을 보는 동안 1분마다 다시 그린다
+  setInterval(function () { if (isSessions()) rerender(); }, 60000);
 
   (window.claude && window.claude.use ? window.claude.use('comments') : Promise.resolve(null)).then(function (ns) {
     comments = ns; refreshSend();
@@ -666,6 +830,11 @@ details ul { margin: 0; padding-left: 20px; }
       snap.docs.forEach(function (d) { if (d.exists) next[d.id] = d.data() || {}; });
       PROJECTS = next; sortItems(); rerender();
     }, function () {});
+    db.collection('status').onSnapshot(function (snap) {
+      var next = {};
+      snap.docs.forEach(function (d) { if (d.exists) next[d.id] = d.data() || {}; });
+      STATUS = next; statusLoaded = true; rerender();
+    }, function () { statusLoaded = true; rerender(); });
     db.collection('decisions').onSnapshot(function (snap) {
       var next = {};
       snap.docs.forEach(function (d) { if (d.exists) next[d.id] = d.data(); });

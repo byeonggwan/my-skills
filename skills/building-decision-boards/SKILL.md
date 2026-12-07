@@ -14,7 +14,7 @@ description: Use when decisions are waiting on the user (other sessions, subagen
 
 대기함은 두 가지입니다.
 
-- **통합 대기함**(조율 세션용, 기본): 모든 프로젝트의 조율 세션(big-brother, ops)이 한 페이지에 항목을 올립니다. 항목은 페이지 소스가 아니라 페이지 저장소(`items` 컬렉션)에 있어서 **다시 게시하지 않고** `ArtifactData`로 올리고 지웁니다. 원본은 `unified-board.html`이고 아래 "통합 대기함" 절을 따릅니다.
+- **통합 대기함**(조율 세션용, 기본): 모든 프로젝트의 조율 세션(big-brother, ops)이 한 페이지에 항목을 올립니다. 같은 페이지의 "세션 현황" 탭은 조율 세션마다 쓰는 자기 세션 목록을 모아 보여 줍니다(2026-12-07 사용자 결정: 결정과 현황을 한 페이지에). 항목은 페이지 소스가 아니라 페이지 저장소(`items` 컬렉션)에 있어서 **다시 게시하지 않고** `ArtifactData`로 올리고 지웁니다. 원본은 `unified-board.html`이고 아래 "통합 대기함" 절을 따릅니다.
 - **단독 대기함**(조율 세션 밖에서 결정 몇 건을 한 번 모을 때): `template.html`의 BOARD와 ITEMS 블록만 채워 게시합니다. 아래 "단독 대기함 순서"를 따릅니다.
 
 조율 세션은 프로젝트별 단독 대기함을 새로 만들지 않습니다(2026-12-07 사용자 결정: 결정 지점을 한곳으로 모은다).
@@ -30,6 +30,7 @@ description: Use when decisions are waiting on the user (other sessions, subagen
 | `projects/<프로젝트 키>` | 조율 세션(처음 한 번) | `name`(목록 머리글, 예: `<제품 이름> (<키>)`), `order`(숫자), `links`(`[{label, url}]`, 그 프로젝트 현황판 등. `https://`만 보임) |
 | `items/<id>` | 항목을 올린 조율 세션 | 결정 하나. 올린 뒤 고치지 않고, 반영이 끝나면 지움 |
 | `decisions/<id>` | 페이지(사용자 선택), 반영하는 조율 세션 | `choice`, `note`, `savedAt`, `project`, `owner`. 전달한 쪽이 `routedAt`, `routedTo`를 덧붙임 |
+| `status/<프로젝트 키>` | 그 프로젝트 조율 세션(자기 문서만) | 세션 현황 탭. `project`, `writer`(내 `ListAgents` 이름), `updatedAt`(ISO), `sessions`(아래 "세션 현황 쓰기"). 쓸 때마다 통째로 바꿈 |
 
 **항목 올리기.** 질문 원문 확인은 아래 단독 대기함 1단계와 같습니다. 항목 필드는 템플릿 ITEMS와 같고 세 가지가 더 있습니다.
 - `project`: `projects`의 키(예: `PROJ`). `owner`: 이 결정을 받아 처리할 조율 세션의 `ListAgents` 이름(`[ref]` 없이). `ownerLabel`: 추천 배지에 쓸 짧은 이름(예: `PROJ 조율`). `createdAt`: ISO 시각.
@@ -49,9 +50,15 @@ description: Use when decisions are waiting on the user (other sessions, subagen
 
 **방치 막기.** 하위 세션을 정리(archive)할 때 그 이슈의 `items`도 지웁니다. 페이지는 3일 넘은 항목을 금색 "n일째"로 보입니다. 조율 세션은 "다음은 나 뭐하면 돼" 답이나 압축 직후 점검 때 자기 `owner` 항목을 대조해, 이미 답을 받은 것은 지우고 빠진 질문은 올립니다.
 
+**세션 현황 쓰기.** 조율 세션은 자기 `status/<프로젝트 키>` 문서 하나만 씁니다. 언제 쓰는지는 big-brother 스킬("시작할 때" 7번)에 있습니다.
+1. 앱 세션 목록(`list_sessions`, 데스크톱 앱이면 `{"linked": true}`)에서 나와 내가 띄운 하위 세션을 고르고, ops는 부록의 "넘겨받은 세션"도 넣습니다. 보관한 세션은 넣지 않습니다.
+2. 세션마다 `{id, title, role, state, lastActivityAt, waitsFor, note}`를 만듭니다. `id`·`title`·`lastActivityAt`은 목록 값 그대로입니다. `role`은 `coordinator`(나) · `child` · `handed`(넘겨받은 세션)입니다. `state`는 목록의 `state`(`needs_input`·`working`·`unread`·`idle`)를 쓰되, `live`가 false면 `stopped`입니다. `waitsFor`는 `user`(사용자 답 대기) · `coordinator`(내가 푸시·배포·전달할 차례) · `none`입니다. `note`는 지금 하는 일이나 무엇을 기다리는지를 사용자 말투로 한 줄 씁니다(세션 보고나 마지막 답변 기준, 코드 식별자 대신 무슨 일인지).
+3. `ArtifactData set`으로 한 번에 씁니다. 큰 목록은 scratchpad JSON을 `file_path`로 넘깁니다. 문서가 이미 있으면 직전에 읽은 `version`을 `if_version`으로 겁니다. 다른 조율 세션의 `status` 문서는 쓰지 않습니다.
+4. 페이지는 2시간 넘게 갱신되지 않은 묶음을 금색으로, 세션 제목의 이슈 키로 `items`가 있으면 "결정 대기" 배지를 보입니다. 그래서 세션 제목은 big-brother 규칙대로 이슈 키로 시작해야 연결됩니다.
+
 **완료 버튼이 깨우는 세션.** 페이지를 게시한 세션만 댓글로 깨어납니다. 그래서 ops 조율 세션이 시작할 때 이 페이지를 `Artifact read`로 읽고 같은 내용을 `url`로 다시 게시해 감시를 겁니다(`icon`·`capabilities`는 넘기지 않음). 감시 세션이 없으면 버튼이 "지켜보는 조율 세션이 없습니다"를 보이고, 사용자가 아무 조율 세션에 "통합 대기함 반영해"라고 하면 됩니다.
 
-**페이지 코드 고치기.** `unified-board.html`을 고쳐 같은 URL로 다시 게시합니다(글꼴 파일은 단독 대기함 3단계처럼 `files`로). 게시 전 `node --check`와 headless 브라우저 pageerror 0을 확인합니다. 저장소 규칙(`items`·`projects`·`decisions` 모두 읽기 view, 쓰기 admin)은 `capabilities`를 넘길 때 그대로 다시 적습니다.
+**페이지 코드 고치기.** `unified-board.html`을 고쳐 같은 URL로 다시 게시합니다(글꼴 파일은 단독 대기함 3단계처럼 `files`로). 게시 전 `node --check`와 headless 브라우저 pageerror 0을 확인합니다. 저장소 규칙(`items`·`projects`·`decisions`·`status` 모두 읽기 view, 쓰기 admin)은 `capabilities`를 넘길 때 그대로 다시 적습니다. 다시 게시한 세션이 감시를 가져가므로, ops가 아닌 세션이 게시했으면 끝난 뒤 ops 조율 세션에 다시 게시해 감시를 걸어 달라고 알립니다.
 
 ## 단독 대기함
 
