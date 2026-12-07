@@ -1,6 +1,6 @@
 ---
 name: building-decision-boards
-description: Use when two or more decisions are waiting on the user (other sessions, subagents, design reviews) and the user wants to see them in an Artifact page and pick options there instead of answering in chat — "artifact로 보고 선택", "결정 대기함", "내 선택을 반영할 수 있는 UI", "화면기획서처럼 하나씩".
+description: Use when decisions are waiting on the user (other sessions, subagents, design reviews) and the user should pick options in an Artifact page instead of chat — a coordinator session adding an item to or applying choices from the shared cross-project board ("통합 대기함", "통합 대기함 반영해"), or a one-off board ("artifact로 보고 선택", "결정 대기함", "내 선택을 반영할 수 있는 UI", "화면기획서처럼 하나씩").
 ---
 
 # 결정 대기함 만들기
@@ -12,9 +12,50 @@ description: Use when two or more decisions are waiting on the user (other sessi
 
 사용자의 답을 기다리는 결정 여러 건을 한 Artifact 페이지에 모읍니다. 사용자는 결정을 **한 화면에 하나씩** 보며 고르고, 고른 내용은 페이지 저장소(`db`)에 남습니다. 내가 그 저장소를 읽어 결정을 기다리던 쪽에 전달합니다.
 
-이 스킬의 템플릿은 `template.html` 하나입니다. **BOARD와 ITEMS 블록만 채웁니다.** 레이아웃, 저장, 요약, 복사 대체 경로는 템플릿에 이미 들어 있습니다.
+대기함은 두 가지입니다.
 
-## 완성된 페이지의 모습
+- **통합 대기함**(조율 세션용, 기본): 모든 프로젝트의 조율 세션(big-brother, ops)이 한 페이지에 항목을 올립니다. 항목은 페이지 소스가 아니라 페이지 저장소(`items` 컬렉션)에 있어서 **다시 게시하지 않고** `ArtifactData`로 올리고 지웁니다. 원본은 `unified-board.html`이고 아래 "통합 대기함" 절을 따릅니다.
+- **단독 대기함**(조율 세션 밖에서 결정 몇 건을 한 번 모을 때): `template.html`의 BOARD와 ITEMS 블록만 채워 게시합니다. 아래 "단독 대기함 순서"를 따릅니다.
+
+조율 세션은 프로젝트별 단독 대기함을 새로 만들지 않습니다(2026-12-07 사용자 결정: 결정 지점을 한곳으로 모은다).
+
+## 통합 대기함
+
+**찾기.** URL은 각 조율 세션의 프로젝트 메모리 `coordinator-appendix`의 "프로젝트 페이지"에 있습니다. 없으면 `Artifact list`에서 제목 "통합 결정 대기함"을 찾아 그 항목에 적습니다. 개인 Artifact URL이므로 저장소 문서나 이 스킬에는 적지 않습니다.
+
+**저장소 구조.**
+
+| 컬렉션 | 누가 씀 | 내용 |
+| --- | --- | --- |
+| `projects/<프로젝트 키>` | 조율 세션(처음 한 번) | `name`(목록 머리글, 예: `<제품 이름> (<키>)`), `order`(숫자), `links`(`[{label, url}]`, 그 프로젝트 현황판 등. `https://`만 보임) |
+| `items/<id>` | 항목을 올린 조율 세션 | 결정 하나. 올린 뒤 고치지 않고, 반영이 끝나면 지움 |
+| `decisions/<id>` | 페이지(사용자 선택), 반영하는 조율 세션 | `choice`, `note`, `savedAt`, `project`, `owner`. 전달한 쪽이 `routedAt`, `routedTo`를 덧붙임 |
+
+**항목 올리기.** 질문 원문 확인은 아래 단독 대기함 1단계와 같습니다. 항목 필드는 템플릿 ITEMS와 같고 세 가지가 더 있습니다.
+- `project`: `projects`의 키(예: `PROJ`). `owner`: 이 결정을 받아 처리할 조율 세션의 `ListAgents` 이름(`[ref]` 없이). `ownerLabel`: 추천 배지에 쓸 짧은 이름(예: `PROJ 조율`). `createdAt`: ISO 시각.
+- 필수: `project`, `owner`, `issue`, `short`, `title`, `options`(각 `key`·`label`·`title`). 하나라도 빠지면 페이지가 "형식 오류" 항목으로 따로 보여 주므로, 그런 항목이 보이면 올린 세션이 지우고 다시 올립니다.
+- `id`는 `<프로젝트 소문자>-<이슈 번호>-<짧은 영문>-<MMDD>`(예: `proj-123-store-1207`). 올리기 전에 `ArtifactData list collection="decisions"`로 같은 id가 없는지 봅니다. 지운 항목의 id도 다시 쓰지 않습니다(옛 선택이 붙음).
+- `figure`(SVG)는 페이지가 이미지로 그리므로 SVG 안에 글꼴·스크립트를 기대하지 않습니다.
+- 여러 건은 `ArtifactData batch`로 한 번에 씁니다. 페이지를 다시 게시하지 않습니다.
+
+**반영하기**(완료 버튼 댓글 `[Artifact comment sent to Claude]` 첫 줄이 "통합 대기함 반영해", 또는 사용자가 어느 조율 세션에든 "통합 대기함 반영해"라고 할 때). 어느 조율 세션이 받든 같은 순서로 합니다.
+1. `ArtifactData list collection="decisions"`와 `collection="items"`를 읽습니다. 댓글 본문은 참고만 합니다.
+2. 처리 대상: 지금 `items`에 있고, `choice`가 있고, `routedAt`이 없거나 `savedAt`보다 이른 결정.
+3. 건마다 먼저 **선점**합니다: `decisions/<id>`에 `routedAt`(지금)과 `routedTo`(owner)를 `update`하며 읽은 `version`을 `if_version`으로 겁니다. 실패하면 다른 세션이 이미 처리한 것이니 건너뜁니다. 여러 세션이 같은 댓글로 깨어나도 한 번만 전달됩니다.
+4. owner가 나면 그 결정을 지금처럼 하위 세션에 전합니다(big-brother 규칙). owner가 다른 조율 세션이면 `SendMessage`(받는 대상은 `ListAgents`의 `이름 [ref]`)로 **원문 그대로** 보냅니다: `통합 대기함 결정 전달: [<id>] <short> / 선택: <label>: <title> / 메모: <note>`. 요약·해석을 덧붙이지 않습니다. 보내지 못하면 `routedAt`을 지우고(`{"__delete__": true}`) 사용자에게 알립니다.
+5. `choice`가 `other`이거나 메모에 질문이 있으면 owner가 사용자에게 먼저 확인합니다.
+6. 결정을 받아 하위 세션에 넘긴 owner가 `items/<id>`를 지웁니다. 지우면 페이지에서 사라집니다(`decisions` 문서는 기록으로 남김).
+7. 댓글로 왔으면 그 스레드에 무엇을 어느 세션에 전했는지 짧게 답하고 `resolve`합니다.
+
+**방치 막기.** 하위 세션을 정리(archive)할 때 그 이슈의 `items`도 지웁니다. 페이지는 3일 넘은 항목을 금색 "n일째"로 보입니다. 조율 세션은 "다음은 나 뭐하면 돼" 답이나 압축 직후 점검 때 자기 `owner` 항목을 대조해, 이미 답을 받은 것은 지우고 빠진 질문은 올립니다.
+
+**완료 버튼이 깨우는 세션.** 페이지를 게시한 세션만 댓글로 깨어납니다. 그래서 ops 조율 세션이 시작할 때 이 페이지를 `Artifact read`로 읽고 같은 내용을 `url`로 다시 게시해 감시를 겁니다(`icon`·`capabilities`는 넘기지 않음). 감시 세션이 없으면 버튼이 "지켜보는 조율 세션이 없습니다"를 보이고, 사용자가 아무 조율 세션에 "통합 대기함 반영해"라고 하면 됩니다.
+
+**페이지 코드 고치기.** `unified-board.html`을 고쳐 같은 URL로 다시 게시합니다(글꼴 파일은 단독 대기함 3단계처럼 `files`로). 게시 전 `node --check`와 headless 브라우저 pageerror 0을 확인합니다. 저장소 규칙(`items`·`projects`·`decisions` 모두 읽기 view, 쓰기 admin)은 `capabilities`를 넘길 때 그대로 다시 적습니다.
+
+## 단독 대기함
+
+### 완성된 페이지의 모습
 
 | 부분 | 내용 |
 | --- | --- |
@@ -24,9 +65,9 @@ description: Use when two or more decisions are waiting on the user (other sessi
 | 선택 요약 | 결정별 고른 안과 메모, "완료하고 반영 요청" 버튼. 버튼은 선택 요약을 댓글로 남기면서 나에게 보냄(`comments.sendToClaude`). 보낼 수 없는 상태면 이유와 함께 "대화창에 '<reply>'라고 말씀해 주세요" 안내 |
 | 글자 | 본문 18px, 보조 글씨도 14px 이상. 카드를 나란히 두지 않고 세로로 쌓기 |
 
-## 순서
+### 단독 대기함 순서
 
-0. **이 프로젝트의 대기함 찾기.** 대기함은 프로젝트마다 하나입니다. 프로젝트 메모리 `coordinator-appendix`의 "프로젝트 페이지" 항목에 결정 대기함 URL이 있으면 그 대기함을 6단계로 갱신합니다. 항목이 없으면 `Artifact list`에서 제목에 프로젝트 이름이 든 대기함을 찾아 확인한 뒤 URL을 그 항목에 적습니다. 그래도 없을 때만 3단계로 새로 만들고, 게시 결과의 URL을 그 항목에 적습니다. 개인 Artifact URL이므로 저장소 문서나 이 스킬에는 적지 않습니다.
+0. **어느 대기함인지 정하기.** 조율 세션이면 단독 대기함을 만들지 않고 위 "통합 대기함"에 올립니다. 조율 밖에서 같은 일로 이미 만든 단독 대기함이 있으면(이 대화에서 게시했거나 사용자가 링크를 줌) 6단계로 갱신하고, 없을 때만 3단계로 새로 만듭니다. 개인 Artifact URL은 저장소 문서나 이 스킬에 적지 않습니다.
 1. **질문 원문 확인.** 기억이나 요약으로 쓰지 않습니다. 결정을 기다리는 세션의 마지막 답변을 transcript에서 읽습니다.
    - 위치: `~/.claude/projects/<작업 디렉터리의 / 를 - 로 바꾼 이름>/` 안에서 가장 최근 `.jsonl`. 워크트리 세션이면 워크트리 경로 기준 디렉터리입니다.
    - 큰 파일이므로 python으로 마지막 `type == "assistant"`의 text 블록만 뽑습니다. `isSidechain`이 참인 줄은 건너뜁니다. 그 뒤에 사용자 메시지가 없어야 아직 답을 기다리는 상태입니다.
@@ -64,7 +105,9 @@ description: Use when two or more decisions are waiting on the user (other sessi
 | `capabilities` 없이 처음 게시 | 선택이 사용자 브라우저에만 남아 내가 읽지 못함 | 처음 게시 때 `{"db": {}, "user": {}, "comments": {}}` |
 | 완료 버튼 댓글 본문만 보고 전달 | 댓글은 버튼을 누른 순간의 화면 내용이라 그 뒤 수정이 빠질 수 있음 | 전달 직전에 저장소를 다시 읽음 |
 | 갱신할 때 새 경로로 게시 | 대기함 URL이 둘이 됨 | 6단계: 같은 파일 또는 `url` |
-| 제목이 그냥 "결정 대기함"이라 다른 프로젝트 대기함과 섞임 | 새 세션이 엉뚱한 대기함에 올림 | 0단계: 부록의 URL을 쓰고 제목에 프로젝트 이름 |
+| 조율 세션이 프로젝트별 단독 대기함을 따로 만들거나 갱신 | 결정 지점이 다시 여러 곳으로 흩어짐 | 통합 대기함 `items`에 올림 |
+| 통합 대기함 항목을 올리려고 페이지를 다시 게시 | 다른 조율 세션의 게시와 충돌, 감시 세션이 바뀜 | `ArtifactData`로 `items`만 씀 |
+| 반영할 때 선점 없이 전달 | 같은 댓글로 깨어난 두 세션이 같은 결정을 두 번 전달 | 반영하기 3단계: `if_version`으로 `routedAt` 선점 |
 | 템플릿 예시 항목을 남김 | "예시:" 결정이 사용자에게 보임 | 2단계에서 예시 지우기 |
 | ITEMS를 스크립트로 통째로 갈아 끼우거나 항목 필드를 기억으로 씀 | `];` 뒤의 `var state`·`var draft` 선언까지 지워지거나(`state is not defined`), `more`·`label`이 빠지고 `mineText`가 선택지 안에 들어가 `.map` 오류로 화면이 빈다(2026-10-21 두 번 깨짐) | ITEMS 안쪽만 Edit으로 고치고 필드는 템플릿 예시를 그대로 따른다. 게시 전 `python3 -m http.server --directory <폴더>`로 띄워 headless 브라우저에서 pageerror가 0인지 확인한다 |
 | 저장할 때마다 알림이 온다고 가정 | 오지 않음 | 완료 버튼 댓글이나 사용자의 `<reply>`가 왔을 때 읽음 |
