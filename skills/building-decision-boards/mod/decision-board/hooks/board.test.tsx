@@ -45,7 +45,8 @@ test('칸반과 결정 목록을 그린다', async ($, on) => {
     expect((await ui.find({ key: 'd-proj-642-x' }))).toBeTruthy()
     expect((await ui.find({ key: 's-local_c' }))).toBeTruthy()
     expect((await ui.find({ type: 'Text', text: /운영·기타/ }))).toBeTruthy()
-    expect((await ui.find({ type: 'Text', text: /끝낸 일 하나/ }))).toBeTruthy()
+    // 최근 끝낸 일 칸은 12-08 사용자 요청으로 뺐다
+    expect((await ui.find({ type: 'Text', text: /끝낸 일 하나/ }))).toBeFalsy()
     await ui.unmount()
   }
 })

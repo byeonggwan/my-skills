@@ -24,7 +24,7 @@ description: Use when decisions are waiting on the user (other sessions, subagen
 대시보드라고도 부릅니다. 모든 프로젝트의 결정 목록과 이슈 세션 칸반(프로젝트 줄 × 단계 칸)을 보입니다. 화면은 두 가지이고 같은 저장소를 씁니다.
 - **패널(주 화면)**: 총괄 조율 세션(big-brother) 옆에 mod가 그리는 "통합 현황" 패널입니다. mod가 시작할 때 열고, 닫았으면 `/board`(창 전체는 `/board full`)로 다시 엽니다. 넓으면 왼쪽 칸반·오른쪽 결정 목록, 좁으면 결정 목록이 위입니다. 결정을 누르면 패널 안에서 선택지(숫자 키)·메모·"저장하고 다음", "보낼 내용 확인" → "완료하고 보내기"까지 합니다. 칸반 카드를 누르면 그 세션을 옆에 엽니다.
 - **페이지(휴대폰·브라우저)**: 이 Artifact 페이지(원본 `unified-board.html`)입니다. 패널과 같은 칸반·결정 목록·고르기·보내기가 있고, 1100px 이상이면 칸반과 결정 열을 나란히, 좁으면 결정이 위입니다. 데스크톱 앱으로 설치하면 자기 창(1920×1080)과 새 결정 알림을 씁니다.
-- 칸반 단계: 내 답 필요(세션이 묻는 중·`waitsFor: user`·답을 기다리는 결정이 있음) → 총괄 차례(`waitsFor: coordinator`) → 작업 중 → 끝남·확인 전(안 읽음) → 쉬는 중 → 최근 끝낸 일(7일, `recentDone`). 상태는 앱 세션 목록이 기준이고, 사람 말은 `status`에서 붙입니다.
+- 칸반 단계: 내 답 필요(세션이 묻는 중·`waitsFor: user`·답을 기다리는 결정이 있음) → 총괄 차례(`waitsFor: coordinator`) → 작업 중 → 끝남·확인 전(안 읽음) → 기다리는 중(이 세션 차례가 아니고 머지·외부 회신·다음 지시를 기다림. 카드에 `note`로 무엇을 기다리는지 보임). 할 일이 다 끝난 세션은 보관하므로 "기다리는 중"에 남기지 않습니다. 최근 끝낸 일(`recentDone`) 칸은 2026-12-08 사용자 요청("보지도 않네. 없애버리고")으로 뺐고, 데이터는 출근 브리핑용으로만 씁니다. 상태는 앱 세션 목록이 기준이고, 사람 말은 `status`에서 붙입니다.
 
 **찾기.** URL은 총괄 부록(상위 폴더 프로젝트 메모리 `coordinator-appendix`)에 있습니다. 없으면 `Artifact list`에서 제목 "통합 결정 대기함"을 찾아 그 부록에 적습니다. 개인 Artifact URL이므로 저장소 문서나 이 스킬에는 적지 않습니다.
 
@@ -36,7 +36,7 @@ description: Use when decisions are waiting on the user (other sessions, subagen
 | `items/<id>` | 질문한 이슈 세션 또는 총괄 세션 | 결정 하나. 올린 뒤 고치지 않고, 전달되면 총괄 세션이 다음 턴에 지움 |
 | `decisions/<id>` | 페이지(사용자 선택·보내기), mod·총괄 세션(전달 기록) | `choice`, `note`, `savedAt`, `project`, `owner`, `submittedAt`(보낸 시각). 전달한 쪽이 `routedAt`, `routedTo`, `routedBy`를, 실패하면 mod가 `routeError`·`routeFailedAt`을 덧붙임 |
 | `status/<프로젝트 키>` | 총괄 세션 | 사람이 읽는 세션 설명·최근 끝낸 일·산출물(아래 "세션 설명 쓰기"). 프로젝트마다 문서 하나 |
-| `live/sessions` | mod(1분마다) | 앱 세션 목록 요약(`id`, `title`, `state`, `live`, `lastActivityAt`, `startedBy`, `cwd`). 페이지가 세션 상태를 이 값으로 보이고, live에 없는 세션은 "쉬는 중" |
+| `live/sessions` | mod(1분마다) | 앱 세션 목록 요약(`id`, `title`, `state`, `live`, `lastActivityAt`, `startedBy`, `cwd`). 페이지가 세션 상태를 이 값으로 보이고, live에 없는 세션은 "기다리는 중" |
 | `live/router` | mod | 전달 프로그램 심장 박동(`beatAt`). 3분 안이면 페이지가 댓글 대신 mod에 맡김 |
 
 **프로젝트 소속.** 페이지는 세션을 ① 제목의 이슈 키 접두어가 `projects/<키>.prefix`와 맞으면 그 프로젝트 ② 작업 폴더(`cwd`)가 `paths` 중 하나로 시작하면 그 프로젝트 ③ 둘 다 아니면 `OPS` 순서로 묶습니다.
@@ -68,7 +68,7 @@ description: Use when decisions are waiting on the user (other sessions, subagen
 **세션 설명 쓰기.** 세션 상태(일하는 중·답 대기·멈춤·마지막 활동)는 mod가 `live/sessions`에 씁니다. 총괄 세션은 mod가 모르는 사람 말만 프로젝트마다 `status/<프로젝트 키>`에 씁니다. 언제 쓰는지는 big-brother 스킬("시작할 때" 7번)에 있습니다.
 1. 그 프로젝트의 하위 세션과 넘겨받은 세션을 고릅니다. 보관한 세션은 넣지 않습니다.
 2. 세션마다 `{id, title, role, waitsFor, note}`를 씁니다(페이지가 `id`로 실시간 상태에 붙임). `id`·`title`은 세션 목록 값 그대로, `role`은 `coordinator`(총괄 세션, 한 프로젝트 문서에만) · `child` · `handed`, `waitsFor`는 `user`(사용자 답 대기) · `coordinator`(내가 푸시·배포·전달할 차례) · `none`입니다. `note`는 지금 하는 일이나 무엇을 기다리는지를 사용자 말투로 한 줄(코드 식별자 대신 무슨 일인지), 맡긴 일이 진행 중이면 예상 끝 시각을 붙입니다(예: "…조사 중, 15시쯤 끝 예상"). `state`·`lastActivityAt`은 mod가 없을 때만 세션 목록 값으로 채웁니다.
-3. `recentDone`은 최근 끝낸 일 `[{at, text, session}]`입니다. 직전에 읽은 문서의 목록에 이번에 끝난 일을 앞에 더하고, 7일 넘은 것은 빼고, 20개까지 둡니다. `at`은 ISO 시각(모르면 `YYYY-MM-DD`), `text`는 사용자 말투 한 줄(예: "결제 화면 개편(PROJ-123) 테스트 서버 배포"), `session`은 세션 제목(선택). 넣는 일: 푸시·배포·머지, 이슈 상태 전환, 설계·결정 확정, 맡긴 조사·작업 보고 완료, 세션 보관.
+3. `recentDone`은 최근 끝낸 일 `[{at, text, session}]`입니다(화면에는 안 보이고 브리핑에만 씀). 직전에 읽은 문서의 목록에 이번에 끝난 일을 앞에 더하고, 7일 넘은 것은 빼고, 20개까지 둡니다. `at`은 ISO 시각(모르면 `YYYY-MM-DD`), `text`는 사용자 말투 한 줄(예: "결제 화면 개편(PROJ-123) 테스트 서버 배포"), `session`은 세션 제목(선택). 넣는 일: 푸시·배포·머지, 이슈 상태 전환, 설계·결정 확정, 맡긴 조사·작업 보고 완료, 세션 보관.
 4. `artifacts`는 산출물 색인 `[{title, url, at}]`입니다. 사용자용 페이지(화면기획서, 테크 스펙, 보고서, 현황판)가 새로 게시되면 앞에 더하고, 같은 `url`이면 `at`만 고쳐 맨 앞으로 옮깁니다. `title`은 무슨 문서인지 알 수 있게, `url`은 `https://`만, 30개까지. 통합 대기함 자신은 넣지 않습니다.
 5. 문서에 `project`, `writer`(총괄 세션 이름), `updatedAt`(ISO)을 함께 넣어 `ArtifactData set`으로 통째로 씁니다. 큰 목록은 scratchpad JSON을 `file_path`로 넘기고, 문서가 이미 있으면 직전에 읽은 `version`을 `if_version`으로 겁니다. 바뀐 프로젝트 문서만 씁니다.
 6. 세션 제목의 이슈 키로 페이지가 세션 카드와 `items`를 묶습니다. 그래서 세션 제목은 big-brother 규칙대로 이슈 키로 시작해야 합니다.

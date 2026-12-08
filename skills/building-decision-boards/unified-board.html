@@ -231,8 +231,8 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .
 .dq-foot .btn { width: 100%; }
 
 /* ---------- 칸반 ---------- */
-.kb { display: grid; grid-template-columns: repeat(6, minmax(150px, 1fr)); column-gap: 10px; min-width: 940px; }
-@media (min-width: 1680px) { .kb { grid-template-columns: repeat(6, minmax(190px, 1fr)); } }
+.kb { display: grid; grid-template-columns: repeat(5, minmax(150px, 1fr)); column-gap: 10px; min-width: 790px; }
+@media (min-width: 1680px) { .kb { grid-template-columns: repeat(5, minmax(190px, 1fr)); } }
 .kh { position: sticky; top: 0; z-index: 2; background: hsl(var(--background)); padding: 14px 2px 8px; border-bottom: 2px solid hsl(var(--border)); display: flex; align-items: baseline; gap: 6px; font-size: 14px; font-weight: 700; }
 .kh .c { font-weight: 600; color: hsl(var(--muted-foreground)); font-variant-numeric: tabular-nums; }
 .kh.ask { border-bottom-color: hsl(var(--destructive)); color: hsl(var(--destructive)); }
@@ -255,6 +255,7 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .
 .kc .memo { margin-top: 4px; font-size: 14px; color: hsl(var(--muted-foreground)); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .kc .r3 { display: flex; gap: 6px 10px; flex-wrap: wrap; margin-top: 6px; align-items: center; font-size: 13px; color: hsl(var(--muted-foreground)); }
 .kq { display: flex; gap: 6px; align-items: baseline; padding: 3px 2px; font-size: 14px; color: hsl(var(--muted-foreground)); }
+.kqn { margin: -2px 0 4px 2px; font-size: 13px; color: hsl(var(--muted-foreground)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .kq .tt { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .kq .tm, .kc .tm { font-size: 13px; white-space: nowrap; font-variant-numeric: tabular-nums; color: hsl(var(--muted-foreground)); }
 .kd { padding: 4px 2px; font-size: 14px; border-top: 1px solid hsl(var(--border) / .6); }
@@ -422,7 +423,7 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .
     needs_input: { label: '답 대기', cls: 'b-wait', rank: 0 },
     working: { label: '작업 중', cls: 'b-work', rank: 1 },
     unread: { label: '안 읽음', cls: 'b-work', rank: 2 },
-    idle: { label: '쉬는 중', cls: 'b-rest', rank: 3 },
+    idle: { label: '기다리는 중', cls: 'b-rest', rank: 3 },
     stopped: { label: '멈춤', cls: 'b-rest', rank: 4 }
   };
   function liveMap() {
@@ -533,8 +534,8 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .
     { key: 'coord', label: '총괄 차례', cls: 'coord' },
     { key: 'work', label: '작업 중', cls: 'work' },
     { key: 'unread', label: '끝남 · 확인 전', cls: 'unread' },
-    { key: 'rest', label: '쉬는 중', cls: '' },
-    { key: 'done', label: '최근 끝낸 일 (' + DONE_DAYS + '일)', cls: '' }
+    // 기다리는 중: 이 세션 차례가 아니고 머지·외부 회신·다음 지시를 기다림(앱 상태 idle·stopped). 할 일이 다 끝난 세션은 보관하므로 여기 남지 않는다
+    { key: 'rest', label: '기다리는 중', cls: '' }
   ];
   var REST_SHOW = 8, DONE_SHOW = 5;
   var openMore = {};  // 'rest-<key>' · 'done-<key>' → 펼침
@@ -672,7 +673,8 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .
   function card(r, st) {
     var its = itemsFor(r);
     if (st === 'rest') {
-      return '<div class="kq" title="' + esc(r.note) + '"><span class="tt">' + titleHtml(r.title) + '</span>' + (r.lastActivityAt ? '<span class="tm">' + esc(rel(r.lastActivityAt)) + '</span>' : '') + '</div>';
+      return '<div class="kq" title="' + esc(r.note) + '"><span class="tt">' + titleHtml(r.title) + '</span>' + (r.lastActivityAt ? '<span class="tm">' + esc(rel(r.lastActivityAt)) + '</span>' : '') + '</div>' +
+        (r.note ? '<div class="kqn">' + esc(r.note) + '</div>' : '');
     }
     var badge = st === 'ask' ? stateBadge(r).replace('알 수 없음', '답 대기') : '';
     return '<div class="kc' + (st === 'ask' ? ' ask' : '') + '"><div class="t">' + titleHtml(r.title) + '</div>' +

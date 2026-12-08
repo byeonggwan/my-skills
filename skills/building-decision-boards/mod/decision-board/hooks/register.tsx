@@ -63,7 +63,7 @@ const STAGES: { key: Stage; title: string; color: string }[] = [
   { key: 'hub', title: '총괄 차례', color: 'warning' },
   { key: 'work', title: '작업 중', color: 'suggestion' },
   { key: 'done', title: '끝남·확인 전', color: 'success' },
-  { key: 'rest', title: '쉬는 중', color: 'inactive' },
+  { key: 'rest', title: '기다리는 중', color: 'inactive' },
 ]
 function openItemsFor(row: Row, d: BoardData): Item[] {
   return d.items.filter(it => {
@@ -430,7 +430,7 @@ export const register: Register = on => {
     // 칸반: 줄 = 프로젝트, 칸 = 단계
     const projKeys = d.projects.map(p => p.key)
     const extra = d.sessions.some(r => !projKeys.includes(projectOf(r, d.projects))) ? ['기타'] : []
-    const colW = Math.max(16, Math.floor(((cols >= WIDE ? cols - 52 : cols) - 6) / (STAGES.length + 1)))
+    const colW = Math.max(16, Math.floor(((cols >= WIDE ? cols - 52 : cols) - 6) / STAGES.length))
     const card = (r: Row) => {
       const its = openItemsFor(r, d)
       return (
@@ -447,12 +447,10 @@ export const register: Register = on => {
           {STAGES.map(st => (
             <Box key={'h-' + st.key} width={colW}><Text color={st.color} weight="semibold">{st.title} {rowsByStage[st.key].length}</Text></Box>
           ))}
-          <Box key="h-recent" width={colW}><Text weight="semibold">최근 끝낸 일 (7일)</Text></Box>
         </Box>
         {d.projects.map(p => ({ key: p.key, name: p.name })).concat(extra.map(k => ({ key: k, name: '기타' }))).map(p => {
           const rows = d.sessions.filter(r => projectOf(r, d.projects) === p.key)
-          const recent = d.done[p.key] || []
-          if (!rows.length && !recent.length) return null
+          if (!rows.length) return null
           return (
             <Box key={'p-' + p.key} flexDirection="column" borderStyle="round" borderColor="subtle" paddingX={1}>
               <Text weight="semibold">{p.name} <Text dimColor>{rows.length}개 세션</Text></Text>
@@ -467,10 +465,6 @@ export const register: Register = on => {
                     </Box>
                   )
                 })}
-                <Box key={'c-' + p.key + 'recent'} width={colW} flexDirection="column">
-                  {recent.slice(0, 5).map((x, i) => <Text key={'r-' + p.key + i} dimColor>{ago(x.at, now) + ' · ' + x.text}</Text>)}
-                  {recent.length > 5 ? <Text dimColor>{'+' + (recent.length - 5) + '건 더'}</Text> : null}
-                </Box>
               </Box>
             </Box>
           )
