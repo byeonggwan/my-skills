@@ -33,7 +33,7 @@ description: Use when decisions are waiting on the user (other sessions, subagen
 | 컬렉션 | 누가 씀 | 내용 |
 | --- | --- | --- |
 | `projects/<프로젝트 키>` | 총괄 세션(그 키 문서가 없을 때) | `name`(줄 머리글, 예: `<제품 이름> (<키>)`), `order`(숫자), `links`(`[{label, url}]`, 그 프로젝트 현황판 등. `https://`만 보임), `prefix`(세션 제목의 이슈 키 접두어, 예: `PROJ`. 없으면 문서 id), `paths`(선택, 그 프로젝트 작업 폴더 접두어 목록) |
-| `items/<id>` | 질문한 이슈 세션 또는 총괄 세션 | 결정 하나. 올린 뒤 고치지 않고, 전달되고 하루 지나면 총괄 세션이 지움 |
+| `items/<id>` | 질문한 이슈 세션 또는 총괄 세션 | 결정 하나. 올린 뒤 고치지 않고, 전달되면 총괄 세션이 다음 턴에 지움 |
 | `decisions/<id>` | 페이지(사용자 선택·보내기), mod·총괄 세션(전달 기록) | `choice`, `note`, `savedAt`, `project`, `owner`, `submittedAt`(보낸 시각). 전달한 쪽이 `routedAt`, `routedTo`, `routedBy`를, 실패하면 mod가 `routeError`·`routeFailedAt`을 덧붙임 |
 | `status/<프로젝트 키>` | 총괄 세션 | 사람이 읽는 세션 설명·최근 끝낸 일·산출물(아래 "세션 설명 쓰기"). 프로젝트마다 문서 하나 |
 | `live/sessions` | mod(1분마다) | 앱 세션 목록 요약(`id`, `title`, `state`, `live`, `lastActivityAt`, `startedBy`, `cwd`). 페이지가 세션 상태를 이 값으로 보이고, live에 없는 세션은 "쉬는 중" |
@@ -59,7 +59,7 @@ description: Use when decisions are waiting on the user (other sessions, subagen
 3. 건마다 먼저 **선점**합니다: `decisions/<id>`에 `routedAt`(지금), `routedTo`(받을 세션), `routedBy`(내 이름)를 `update`하며 읽은 `version`을 `if_version`으로 겁니다. 실패하면 mod가 이미 처리한 것이니 건너뜁니다.
 4. 받을 세션(`items.session`, 비었으면 그 이슈의 세션)에 `SendMessage`로 **원문 그대로** 보냅니다: `통합 대기함 결정 전달: [<id>] <short> / 선택: <label>: <title> / 메모: <note>`. 요약·해석을 덧붙이지 않습니다. 보내지 못하면 `routedAt`을 지우고(`{"__delete__": true}`) 사용자에게 알립니다.
 5. `choice`가 `other`이거나 메모에 질문이 있으면 받을 세션에 보내기 전에 총괄 세션이 사용자에게 먼저 확인합니다. mod가 이미 보냈으면 받을 세션이 묻습니다.
-6. **전달된 항목 정리**는 총괄 세션이 합니다. mod 전달 뒤에도 같습니다. 세션 정리 때나 "다음은 나 뭐하면 돼" 때 `routedAt`이 하루 넘게 지난 결정의 `items/<id>`와 `decisions/<id>`를 함께 지웁니다(사용자가 "전달됨"을 잠시 볼 수 있게 바로 지우지 않음).
+6. **전달된 항목 정리**는 총괄 세션이 합니다. mod 전달 뒤에도 같습니다. 총괄 세션은 매 턴(세션 알림·사용자 요청 처리 뒤) `routedAt`이 있는 결정의 `items/<id>`와 `decisions/<id>`를 함께 지웁니다. 하루씩 남겨 두지 않습니다(2026-12-08 사용자: "저번에 결정한 것들 왜 전달됨 이라고 보이고 없어지질 않는거야"). 항목이 없는 옛 `decisions`도 같이 지웁니다.
 7. 댓글로 왔으면 그 스레드에 무엇을 어느 세션에 전했는지 짧게 답하고 `resolve`합니다.
 
 **방치 막기.** 하위 세션을 정리(archive)할 때 그 세션 앞으로 남은 `items`도 지웁니다. 페이지는 3일 넘은 항목을 금색 "n일째"로 보입니다. 총괄 세션은 "다음은 나 뭐하면 돼" 답이나 압축 직후 점검 때 `items`를 대조해, 이미 답을 받은 것은 지우고 빠진 질문은 올립니다.
