@@ -265,6 +265,13 @@ async function route(d: BoardData, all: any[]) {
       const ver = cur?.result?.db_read?.docs?.[0]?.version ?? cur?.result?.db_read?.version
       await db({ action: 'update', collection: 'decisions', doc_id: id, data: { routedAt: { __delete__: true }, routedTo: { __delete__: true }, routedBy: { __delete__: true }, routeError: why.slice(0, 300), routeFailedAt: new Date().toISOString() }, ...(ver ? { if_version: ver } : {}) })
       S.toast(`대기함 전달 실패: ${it.short} (${why.slice(0, 80)})`)
+    } else {
+      // 전달된 결정은 바로 지운다(받은 세션이 원문을 가짐). 2026-12-08 사용자: "전달됨 이슈가 아직도 남아있는 이유는?"
+      for (const c of ['items', 'decisions']) {
+        const cur: any = await db({ action: 'get', collection: c, doc_id: id })
+        const ver = cur?.result?.db_read?.docs?.[0]?.version ?? cur?.result?.db_read?.version
+        if (ver) await db({ action: 'delete', collection: c, doc_id: id, if_version: ver })
+      }
     }
   }
 }

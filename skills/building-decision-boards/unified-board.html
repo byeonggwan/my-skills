@@ -169,7 +169,8 @@ a { color: hsl(var(--info)); text-underline-offset: 2px; }
 
 /* ---------- 결정 상세 ---------- */
 .detail { max-width: 860px; font-size: 17px; }
-a.ik { color: hsl(var(--primary)); text-decoration: underline; text-underline-offset: 2px; }
+span.ik[data-href] { cursor: pointer; }
+a.ik, span.ik { color: hsl(var(--primary)); text-decoration: underline; text-underline-offset: 2px; }
 .ilinks { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 14px; margin: 8px 0 0; }
 .ilinks b { font-weight: 600; color: hsl(var(--muted-foreground)); }
 .crumb { font-size: 14px; color: hsl(var(--muted-foreground)); display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
@@ -342,6 +343,8 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .
     return '';
   }
   function ilink(key) { var u = issueUrl(key); return u ? '<a class="ik" href="' + esc(u) + '" target="_blank" rel="noopener">' + esc(key) + '</a>' : esc(key); }
+  // 버튼 안에서는 <a>를 못 넣으므로 data-href span으로 링크(클릭 처리기에서 새 탭으로 연다)
+  function lkb(s) { return esc(s).replace(/\b[A-Z][A-Z0-9]*-\d+\b/g, function (k) { var u = issueUrl(k); return u ? '<span class="ik" role="link" tabindex="0" data-href="' + esc(u) + '">' + k + '</span>' : k; }); }
   function lk(s) { return esc(s).replace(/\b[A-Z][A-Z0-9]*-\d+\b/g, function (k) { return issueUrl(k) ? ilink(k) : k; }); }
   function byId(id) { for (var i = 0; i < ITEMS.length; i++) if (ITEMS[i].id === id) return ITEMS[i]; return null; }
   function badById(id) { for (var i = 0; i < BAD.length; i++) if (BAD[i].id === id) return BAD[i]; return null; }
@@ -576,7 +579,9 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .
   }
   function titleHtml(title) {
     var k = issueKey(title);
-    return k ? '<span class="k">' + esc(k) + '</span>' + esc(title.slice(k.length).replace(/^\s+/, '')) : esc(title);
+    if (!k) return lk(title);
+    var u = issueUrl(k);
+    return (u ? '<a class="k ik" href="' + esc(u) + '" target="_blank" rel="noopener">' + esc(k) + '</a>' : '<span class="k">' + esc(k) + '</span>') + lk(title.slice(k.length).replace(/^\s+/, ''));
   }
 
   // ---------- 위 띠 ----------
@@ -614,13 +619,13 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .
       html += '<div class="pgroup"><div class="ph">' + esc(projName(key)) + '<span class="c">' + mine.length + '</span></div>';
       mine.forEach(function (it) {
         html += '<button class="ditem" data-go="d' + esc(it.id) + '"' + (current === 'd' + it.id ? ' aria-current="true"' : '') + '>' +
-          '<span class="t">' + esc(it.short) + '</span>' +
-          '<span class="s">' + esc(it.issue.replace(/ \(([A-Z][A-Z0-9]*-\d+)\)/, ' · $1')) + '</span>' +
+          '<span class="t">' + lkb(it.short) + '</span>' +
+          '<span class="s">' + lkb(it.issue.replace(/ \(([A-Z][A-Z0-9]*-\d+)\)/, ' · $1')) + '</span>' +
           '<span class="m">' + phaseBadge(it.id) + ageBadge(it) + '</span></button>';
       });
       bad.forEach(function (it) {
         html += '<button class="ditem bad" data-go="b' + esc(it.id) + '"' + (current === 'b' + it.id ? ' aria-current="true"' : '') + '>' +
-          '<span class="t">' + esc(it.short) + '</span><span class="s">형식 오류 · ' + esc(it.owner) + '</span></button>';
+          '<span class="t">' + lkb(it.short) + '</span><span class="s">형식 오류 · ' + esc(it.owner) + '</span></button>';
       });
       html += '</div>';
     });
@@ -809,6 +814,8 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .
   }
 
   document.addEventListener('click', function (e) {
+    var h = e.target.closest && e.target.closest('[data-href]');
+    if (h) { e.preventDefault(); e.stopPropagation(); window.open(h.getAttribute('data-href'), '_blank', 'noopener'); return; }
     var t = e.target.closest('[data-go],[data-close],[data-jump],[data-more]');
     if (!t || t.disabled) return;
     if (t.hasAttribute('data-close')) closeSheet();
@@ -905,7 +912,7 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .
     });
     if (waiting.length) {
       html += '<h2>아직 고르지 않은 결정 ' + waiting.length + '건</h2><div class="quiet">' + waiting.map(function (it) {
-        return '<div class="qrow"><span class="dot"></span><span class="tt">' + esc(it.short) + ' · ' + esc(projName(it.project)) + '</span><button class="linkbtn" data-go="d' + esc(it.id) + '">고르러 가기</button></div>';
+        return '<div class="qrow"><span class="dot"></span><span class="tt">' + lk(it.short) + ' · ' + esc(projName(it.project)) + '</span><button class="linkbtn" data-go="d' + esc(it.id) + '">고르러 가기</button></div>';
       }).join('') + '</div>';
     }
     html += '<div class="actions" id="done-box"><span class="spacer"></span><span class="status" id="done-st">' + esc(doneStatus(pending)) + '</span>' +
