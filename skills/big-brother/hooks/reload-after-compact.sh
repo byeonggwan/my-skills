@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # SessionStart(matcher: compact) 훅.
-# 압축된 세션이 big-brother 스킬을 쓰던 조율 세션이면, 스킬을 다시 불러오라는 안내를 모델 맥락에 넣는다.
+# 압축된 세션이 big-brother 스킬을 쓰던 총괄 조율 세션이면, 스킬을 다시 불러오라는 안내를 모델 맥락에 넣는다.
 # 압축 뒤 안내문은 "이미 부른 스킬을 다시 실행하지 말라"고 하고 스킬 본문은 잘려 남지 않아서,
 # 그대로 두면 조율 규칙 없이 일을 이어 간다.
 # 다른 세션에서는 아무것도 출력하지 않는다.
@@ -22,7 +22,7 @@ grep -qF -e '"name":"Skill","input":{"skill":"big-brother"' -e '<command-name>/b
 python3 -c '
 import json
 msg = (
-    "이 세션은 big-brother 조율 세션이다. 대화가 방금 압축됐다. "
+    "이 세션은 big-brother 총괄 조율 세션이다. 대화가 방금 압축됐다. "
     "다른 일을 하기 전에 Skill 도구로 big-brother 스킬을 지금 다시 불러온다. "
     "압축 뒤 안내의 \"이미 부른 스킬을 다시 실행하지 말라\"는 이 스킬에는 적용하지 않는다"
     "(스킬 본문이 압축 요약에 남지 않기 때문이다). "
