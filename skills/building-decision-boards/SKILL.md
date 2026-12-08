@@ -1,6 +1,6 @@
 ---
 name: building-decision-boards
-description: Use when decisions are waiting on the user (other sessions, subagents, design reviews) and the user should pick options in an Artifact page instead of chat — a coordinator session adding an item to or applying choices from the shared cross-project board ("통합 대기함", "통합 대기함 반영해"), or a one-off board ("artifact로 보고 선택", "결정 대기함", "내 선택을 반영할 수 있는 UI", "화면기획서처럼 하나씩").
+description: Use when decisions are waiting on the user (other sessions, subagents, design reviews) and the user should pick options in an Artifact page instead of chat — the single coordinator session adding an item to, writing session notes on, or applying choices from the shared cross-project dashboard ("통합 대기함", "대시보드", "통합 대기함 반영해"), or a one-off board ("artifact로 보고 선택", "결정 대기함", "내 선택을 반영할 수 있는 UI", "화면기획서처럼 하나씩").
 ---
 
 # 결정 대기함 만들기
@@ -14,53 +14,62 @@ description: Use when decisions are waiting on the user (other sessions, subagen
 
 대기함은 두 가지입니다.
 
-- **통합 대기함**(조율 세션용, 기본): 모든 프로젝트의 조율 세션(big-brother, ops)이 한 페이지에 항목을 올립니다. 같은 페이지의 "세션 현황" 탭은 조율 세션마다 쓰는 자기 세션 목록을 모아 보여 줍니다(2026-12-07 사용자 결정: 결정과 현황을 한 페이지에). 항목은 페이지 소스가 아니라 페이지 저장소(`items` 컬렉션)에 있어서 **다시 게시하지 않고** `ArtifactData`로 올리고 지웁니다. 원본은 `unified-board.html`이고 아래 "통합 대기함" 절을 따릅니다.
+- **통합 대기함**(총괄 조율 세션용, 기본): 모든 프로젝트의 결정과 이슈 세션 현황을 한 페이지(대시보드)에 보입니다(2026-12-07 사용자 결정: 결정과 현황을 한 페이지에, 2026-12-08: 조율 세션을 총괄 하나로). 항목은 페이지 소스가 아니라 페이지 저장소(`items` 컬렉션)에 있어서 **다시 게시하지 않고** `ArtifactData`로 올리고 지웁니다. 세션 상태와 결정 전달은 보조 프로그램(mod)이 맡습니다. 원본은 `unified-board.html`이고 아래 "통합 대기함" 절을 따릅니다.
 - **단독 대기함**(조율 세션 밖에서 결정 몇 건을 한 번 모을 때): `template.html`의 BOARD와 ITEMS 블록만 채워 게시합니다. 아래 "단독 대기함 순서"를 따릅니다.
 
-조율 세션은 프로젝트별 단독 대기함을 새로 만들지 않습니다(2026-12-07 사용자 결정: 결정 지점을 한곳으로 모은다).
+총괄 조율 세션은 프로젝트별 단독 대기함을 새로 만들지 않습니다(2026-12-07 사용자 결정: 결정 지점을 한곳으로 모은다).
 
 ## 통합 대기함
 
-**찾기.** URL은 각 조율 세션의 프로젝트 메모리 `coordinator-appendix`의 "프로젝트 페이지"에 있습니다. 없으면 `Artifact list`에서 제목 "통합 결정 대기함"을 찾아 그 항목에 적습니다. 개인 Artifact URL이므로 저장소 문서나 이 스킬에는 적지 않습니다.
+대시보드라고도 부릅니다. 모든 프로젝트의 결정 목록과 이슈 세션 칸반(프로젝트 줄 × 단계 칸)을 한 페이지에 보입니다. 총괄 조율 세션(big-brother) 옆 패널이나 넓은 화면 전체로 띄우고, 휴대폰은 같은 주소를 엽니다.
 
-**저장소 구조.**
+**찾기.** URL은 총괄 부록(상위 폴더 프로젝트 메모리 `coordinator-appendix`)에 있습니다. 없으면 `Artifact list`에서 제목 "통합 결정 대기함"을 찾아 그 부록에 적습니다. 개인 Artifact URL이므로 저장소 문서나 이 스킬에는 적지 않습니다.
+
+**누가 무엇을 쓰나.**
 
 | 컬렉션 | 누가 씀 | 내용 |
 | --- | --- | --- |
-| `projects/<프로젝트 키>` | 조율 세션(처음 한 번) | `name`(목록 머리글, 예: `<제품 이름> (<키>)`), `order`(숫자), `links`(`[{label, url}]`, 그 프로젝트 현황판 등. `https://`만 보임) |
-| `items/<id>` | 항목을 올린 조율 세션 | 결정 하나. 올린 뒤 고치지 않고, 반영이 끝나면 지움 |
-| `decisions/<id>` | 페이지(사용자 선택), 반영하는 조율 세션 | `choice`, `note`, `savedAt`, `project`, `owner`. 전달한 쪽이 `routedAt`, `routedTo`를 덧붙임 |
-| `status/<프로젝트 키>` | 그 프로젝트 조율 세션(자기 문서만) | 세션 현황 탭. `project`, `writer`(내 `ListAgents` 이름), `updatedAt`(ISO), `sessions`, `recentDone`, `artifacts`(아래 "세션 현황 쓰기"). 쓸 때마다 통째로 바꿈 |
+| `projects/<프로젝트 키>` | 총괄 세션(그 키 문서가 없을 때) | `name`(줄 머리글, 예: `<제품 이름> (<키>)`), `order`(숫자), `links`(`[{label, url}]`, 그 프로젝트 현황판 등. `https://`만 보임), `prefix`(세션 제목의 이슈 키 접두어, 예: `PROJ`. 없으면 문서 id), `paths`(선택, 그 프로젝트 작업 폴더 접두어 목록) |
+| `items/<id>` | 질문한 이슈 세션 또는 총괄 세션 | 결정 하나. 올린 뒤 고치지 않고, 전달되고 하루 지나면 총괄 세션이 지움 |
+| `decisions/<id>` | 페이지(사용자 선택·보내기), mod·총괄 세션(전달 기록) | `choice`, `note`, `savedAt`, `project`, `owner`, `submittedAt`(보낸 시각). 전달한 쪽이 `routedAt`, `routedTo`, `routedBy`를, 실패하면 mod가 `routeError`·`routeFailedAt`을 덧붙임 |
+| `status/<프로젝트 키>` | 총괄 세션 | 사람이 읽는 세션 설명·최근 끝낸 일·산출물(아래 "세션 설명 쓰기"). 프로젝트마다 문서 하나 |
+| `live/sessions` | mod(1분마다) | 앱 세션 목록 요약(`id`, `title`, `state`, `live`, `lastActivityAt`, `startedBy`, `cwd`). 페이지가 세션 상태를 이 값으로 보이고, live에 없는 세션은 "쉬는 중" |
+| `live/router` | mod | 전달 프로그램 심장 박동(`beatAt`). 3분 안이면 페이지가 댓글 대신 mod에 맡김 |
 
-**항목 올리기.** 질문 원문 확인은 아래 단독 대기함 1단계와 같습니다. 항목 필드는 템플릿 ITEMS와 같고 세 가지가 더 있습니다.
-- `project`: `projects`의 키(예: `PROJ`). `owner`: 이 결정을 받아 처리할 조율 세션의 `ListAgents` 이름(`[ref]` 없이). `ownerLabel`: 추천 배지에 쓸 짧은 이름(예: `PROJ 조율`). `createdAt`: ISO 시각.
-- 필수: `project`, `owner`, `issue`, `short`, `title`, `options`(각 `key`·`label`·`title`). 하나라도 빠지면 페이지가 "형식 오류" 항목으로 따로 보여 주므로, 그런 항목이 보이면 올린 세션이 지우고 다시 올립니다.
-- `id`는 `<프로젝트 소문자>-<이슈 번호>-<짧은 영문>-<MMDD>`(예: `proj-123-store-1207`). 올리기 전에 `ArtifactData list collection="decisions"`로 같은 id가 없는지 봅니다. 지운 항목의 id도 다시 쓰지 않습니다(옛 선택이 붙음).
+**프로젝트 소속.** 페이지는 세션을 ① 제목의 이슈 키 접두어가 `projects/<키>.prefix`와 맞으면 그 프로젝트 ② 작업 폴더(`cwd`)가 `paths` 중 하나로 시작하면 그 프로젝트 ③ 둘 다 아니면 `OPS` 순서로 묶습니다.
+
+**mod(`decision-board`).** 총괄 세션에만 설치하는 앱 보조 프로그램입니다. ① 1분마다 앱 세션 목록을 `live/sessions`에 씁니다. 그래서 총괄 세션은 세션 상태를 손으로 쓰지 않습니다. ② 30초마다 `submittedAt`이 있고 아직 전달되지 않은 결정을 선점한 뒤 `items.session`, 그 세션이 없으면 `owner`(총괄 세션)에 원문 그대로 보냅니다(형식은 "반영하기" 4단계와 같음). 해석·요약하지 않습니다. 둘 다 못 찾거나 보내지 못하면 선점을 풀고 `routeError`를 남기며(페이지에 "전달 실패", 다시 보내기 가능), 사용자가 다시 보낼 때까지 재시도하지 않습니다. ③ 심장 박동을 `live/router`에 씁니다. 여러 세션에 떠도 잠금으로 한 곳만 일합니다. 항목은 지우지 않습니다(사용자가 "전달됨"을 볼 수 있게). 설치·고치기는 `plugin-authoring` 스킬을 따릅니다.
+
+**항목 올리기.** 사용자에게 물을 질문은 질문한 이슈 세션이 직접 올리는 것이 기본이고(총괄 세션이 바쁘지 않게), 올리지 않았으면 총괄 세션이 대신 올립니다. 총괄 세션이 올릴 때 질문 원문 확인은 아래 단독 대기함 1단계와 같습니다. 항목 필드는 템플릿 ITEMS와 같고 다음이 더 있습니다.
+- `project`: `projects`의 키(예: `PROJ`). `owner`: 총괄 세션 이름. `ownerLabel`: 추천 배지에 쓸 짧은 이름(예: `총괄 조율`). `createdAt`: ISO 시각.
+- `session`: 결정을 받을 이슈 세션 id(`local_…`, 이슈 세션이면 자기 id). mod가 이 세션에 바로 보냅니다. 총괄 세션 자신이 받을 결정(푸시·배포 승인 등)이면 비웁니다. 다른 이름(`targetSession` 등)은 쓰지 않습니다.
+- 필수: `project`, `owner`, `issue`, `short`, `title`, `options`(각 `key`·`label`·`title`). 하나라도 빠지면 페이지가 "형식 오류" 항목으로 따로 보여 주므로, 그런 항목이 보이면 지우고 다시 올립니다.
+- `id`는 `<프로젝트 소문자>-<이슈 번호>-<짧은 영문>-<MMDD>`(예: `proj-123-store-1207`). 이슈 번호가 없는 일은 번호 자리에 대상 영문 이름(예: `ops-cmsphp-commit-1208`). 올리기 전에 `ArtifactData list collection="decisions"`로 같은 id가 없는지 봅니다. 지운 항목의 id도 다시 쓰지 않습니다(옛 선택이 붙음).
 - `figure`(SVG)는 페이지가 이미지로 그리므로 SVG 안에 글꼴·스크립트를 기대하지 않습니다.
 - 여러 건은 `ArtifactData batch`로 한 번에 씁니다. 페이지를 다시 게시하지 않습니다.
 
-**반영하기**(완료 버튼 댓글 `[Artifact comment sent to Claude]` 첫 줄이 "통합 대기함 반영해", 또는 사용자가 어느 조율 세션에든 "통합 대기함 반영해"라고 할 때). 어느 조율 세션이 받든 같은 순서로 합니다.
+**반영하기**(mod가 꺼져 있을 때의 길: 완료 버튼 댓글 `[Artifact comment sent to Claude]` 첫 줄이 "통합 대기함 반영해", 또는 사용자가 총괄 세션에 "통합 대기함 반영해"라고 할 때).
 1. `ArtifactData list collection="decisions"`와 `collection="items"`를 읽습니다. 댓글 본문은 참고만 합니다.
 2. 처리 대상: 지금 `items`에 있고, `choice`가 있고, `routedAt`이 없거나 `savedAt`보다 이른 결정.
-3. 건마다 먼저 **선점**합니다: `decisions/<id>`에 `routedAt`(지금)과 `routedTo`(owner)를 `update`하며 읽은 `version`을 `if_version`으로 겁니다. 실패하면 다른 세션이 이미 처리한 것이니 건너뜁니다. 여러 세션이 같은 댓글로 깨어나도 한 번만 전달됩니다.
-4. owner가 나면 그 결정을 지금처럼 하위 세션에 전합니다(big-brother 규칙). owner가 다른 조율 세션이면 `SendMessage`(받는 대상은 `ListAgents`의 `이름 [ref]`)로 **원문 그대로** 보냅니다: `통합 대기함 결정 전달: [<id>] <short> / 선택: <label>: <title> / 메모: <note>`. 요약·해석을 덧붙이지 않습니다. 보내지 못하면 `routedAt`을 지우고(`{"__delete__": true}`) 사용자에게 알립니다.
-5. `choice`가 `other`이거나 메모에 질문이 있으면 owner가 사용자에게 먼저 확인합니다.
-6. 결정을 받아 하위 세션에 넘긴 owner가 `items/<id>`를 지웁니다. 지우면 페이지에서 사라집니다(`decisions` 문서는 기록으로 남김).
+3. 건마다 먼저 **선점**합니다: `decisions/<id>`에 `routedAt`(지금), `routedTo`(받을 세션), `routedBy`(내 이름)를 `update`하며 읽은 `version`을 `if_version`으로 겁니다. 실패하면 mod가 이미 처리한 것이니 건너뜁니다.
+4. 받을 세션(`items.session`, 비었으면 그 이슈의 세션)에 `SendMessage`로 **원문 그대로** 보냅니다: `통합 대기함 결정 전달: [<id>] <short> / 선택: <label>: <title> / 메모: <note>`. 요약·해석을 덧붙이지 않습니다. 보내지 못하면 `routedAt`을 지우고(`{"__delete__": true}`) 사용자에게 알립니다.
+5. `choice`가 `other`이거나 메모에 질문이 있으면 받을 세션에 보내기 전에 총괄 세션이 사용자에게 먼저 확인합니다. mod가 이미 보냈으면 받을 세션이 묻습니다.
+6. **전달된 항목 정리**는 총괄 세션이 합니다. mod 전달 뒤에도 같습니다. 세션 정리 때나 "다음은 나 뭐하면 돼" 때 `routedAt`이 하루 넘게 지난 결정의 `items/<id>`와 `decisions/<id>`를 함께 지웁니다(사용자가 "전달됨"을 잠시 볼 수 있게 바로 지우지 않음).
 7. 댓글로 왔으면 그 스레드에 무엇을 어느 세션에 전했는지 짧게 답하고 `resolve`합니다.
 
-**방치 막기.** 하위 세션을 정리(archive)할 때 그 이슈의 `items`도 지웁니다. 페이지는 3일 넘은 항목을 금색 "n일째"로 보입니다. 조율 세션은 "다음은 나 뭐하면 돼" 답이나 압축 직후 점검 때 자기 `owner` 항목을 대조해, 이미 답을 받은 것은 지우고 빠진 질문은 올립니다.
+**방치 막기.** 하위 세션을 정리(archive)할 때 그 세션 앞으로 남은 `items`도 지웁니다. 페이지는 3일 넘은 항목을 금색 "n일째"로 보입니다. 총괄 세션은 "다음은 나 뭐하면 돼" 답이나 압축 직후 점검 때 `items`를 대조해, 이미 답을 받은 것은 지우고 빠진 질문은 올립니다.
 
-**세션 현황 쓰기.** 조율 세션은 자기 `status/<프로젝트 키>` 문서 하나만 씁니다. 언제 쓰는지는 big-brother 스킬("시작할 때" 7번)에 있습니다.
-1. 앱 세션 목록(`list_sessions`, 데스크톱 앱이면 `{"linked": true}`)에서 나와 내가 띄운 하위 세션을 고르고, ops는 부록의 "넘겨받은 세션"도 넣습니다. 보관한 세션은 넣지 않습니다.
-2. 세션마다 `{id, title, role, state, lastActivityAt, waitsFor, note}`를 만듭니다. `id`·`title`·`lastActivityAt`은 목록 값 그대로입니다. `role`은 `coordinator`(나) · `child` · `handed`(넘겨받은 세션)입니다. `state`는 목록의 `state`(`needs_input`·`working`·`unread`·`idle`)를 쓰되, `live`가 false면 `stopped`입니다. `waitsFor`는 `user`(사용자 답 대기) · `coordinator`(내가 푸시·배포·전달할 차례) · `none`입니다. `note`는 지금 하는 일이나 무엇을 기다리는지를 사용자 말투로 한 줄 씁니다(세션 보고나 마지막 답변 기준, 코드 식별자 대신 무슨 일인지). 맡긴 일이 진행 중이면 예상 끝 시각을 붙입니다(예: "…조사 중, 15시쯤 끝 예상").
-3. `recentDone`은 최근 끝낸 일 목록 `[{at, text, session}]`입니다. 사용자가 "지금까지 뭐 했다고?"를 묻지 않아도 되게 하려는 것입니다(2026-12-07 사용자 결정). 직전에 읽은 문서의 목록에 이번에 끝난 일을 앞에 더하고, 7일 넘은 것은 빼고, 많아도 20개까지만 둡니다. `at`은 ISO 시각(시각을 모르면 `YYYY-MM-DD`), `text`는 사용자 말투 한 줄(예: "결제 화면 개편(PROJ-123) 테스트 서버 배포", 코드 식별자 대신 무슨 일), `session`은 그 일을 한 세션 제목(선택)입니다. 넣는 일: 푸시·배포·머지, 이슈 상태 전환, 설계·결정 확정, 맡긴 조사·작업 보고 완료, 세션 보관. 진행 중 보고나 사소한 조회는 넣지 않습니다. 페이지는 모든 프로젝트를 합쳐 맨 아래 접힌 상자로 보입니다(사용자: 중요하진 않으니 적게, 접어 둬도 됨).
-4. `artifacts`는 산출물 색인 `[{title, url, at}]`입니다. 사용자가 "그 화면기획서 어디 있지?"를 찾지 않아도 되게 하려는 것입니다(2026-12-07 사용자 결정). 나나 하위 세션이 사용자용 페이지(화면기획서, 테크 스펙, 보고서, 현황판)를 새로 게시하면 앞에 더하고, 같은 `url`이 있으면 `at`만 고쳐 맨 앞으로 옮깁니다. `title`은 무슨 문서인지 알 수 있게(예: "결제 화면 개편(PROJ-123) 화면기획서"), `url`은 `https://`만, 30개까지 둡니다. 페이지는 묶음마다 접힌 "산출물" 상자로 보입니다. 통합 대기함 자신은 넣지 않습니다.
-5. `ArtifactData set`으로 한 번에 씁니다. 큰 목록은 scratchpad JSON을 `file_path`로 넘깁니다. 문서가 이미 있으면 직전에 읽은 `version`을 `if_version`으로 겁니다. 다른 조율 세션의 `status` 문서는 쓰지 않습니다.
-6. 페이지는 2시간 넘게 갱신되지 않은 묶음을 금색으로, 세션 제목의 이슈 키로 `items`가 있으면 "결정 대기" 배지를 보입니다. 그래서 세션 제목은 big-brother 규칙대로 이슈 키로 시작해야 연결됩니다.
+**세션 설명 쓰기.** 세션 상태(일하는 중·답 대기·멈춤·마지막 활동)는 mod가 `live/sessions`에 씁니다. 총괄 세션은 mod가 모르는 사람 말만 프로젝트마다 `status/<프로젝트 키>`에 씁니다. 언제 쓰는지는 big-brother 스킬("시작할 때" 7번)에 있습니다.
+1. 그 프로젝트의 하위 세션과 넘겨받은 세션을 고릅니다. 보관한 세션은 넣지 않습니다.
+2. 세션마다 `{id, title, role, waitsFor, note}`를 씁니다(페이지가 `id`로 실시간 상태에 붙임). `id`·`title`은 세션 목록 값 그대로, `role`은 `coordinator`(총괄 세션, 한 프로젝트 문서에만) · `child` · `handed`, `waitsFor`는 `user`(사용자 답 대기) · `coordinator`(내가 푸시·배포·전달할 차례) · `none`입니다. `note`는 지금 하는 일이나 무엇을 기다리는지를 사용자 말투로 한 줄(코드 식별자 대신 무슨 일인지), 맡긴 일이 진행 중이면 예상 끝 시각을 붙입니다(예: "…조사 중, 15시쯤 끝 예상"). `state`·`lastActivityAt`은 mod가 없을 때만 세션 목록 값으로 채웁니다.
+3. `recentDone`은 최근 끝낸 일 `[{at, text, session}]`입니다. 직전에 읽은 문서의 목록에 이번에 끝난 일을 앞에 더하고, 7일 넘은 것은 빼고, 20개까지 둡니다. `at`은 ISO 시각(모르면 `YYYY-MM-DD`), `text`는 사용자 말투 한 줄(예: "결제 화면 개편(PROJ-123) 테스트 서버 배포"), `session`은 세션 제목(선택). 넣는 일: 푸시·배포·머지, 이슈 상태 전환, 설계·결정 확정, 맡긴 조사·작업 보고 완료, 세션 보관.
+4. `artifacts`는 산출물 색인 `[{title, url, at}]`입니다. 사용자용 페이지(화면기획서, 테크 스펙, 보고서, 현황판)가 새로 게시되면 앞에 더하고, 같은 `url`이면 `at`만 고쳐 맨 앞으로 옮깁니다. `title`은 무슨 문서인지 알 수 있게, `url`은 `https://`만, 30개까지. 통합 대기함 자신은 넣지 않습니다.
+5. 문서에 `project`, `writer`(총괄 세션 이름), `updatedAt`(ISO)을 함께 넣어 `ArtifactData set`으로 통째로 씁니다. 큰 목록은 scratchpad JSON을 `file_path`로 넘기고, 문서가 이미 있으면 직전에 읽은 `version`을 `if_version`으로 겁니다. 바뀐 프로젝트 문서만 씁니다.
+6. 세션 제목의 이슈 키로 페이지가 세션 카드와 `items`를 묶습니다. 그래서 세션 제목은 big-brother 규칙대로 이슈 키로 시작해야 합니다.
 
-**완료 버튼이 깨우는 세션.** 페이지를 게시한 세션만 댓글로 깨어납니다. 그래서 ops 조율 세션이 시작할 때 이 페이지를 `Artifact read`로 읽고 같은 내용을 `url`로 다시 게시해 감시를 겁니다(`icon`·`capabilities`는 넘기지 않음). 감시 세션이 없으면 버튼이 "지켜보는 조율 세션이 없습니다"를 보이고, 사용자가 아무 조율 세션에 "통합 대기함 반영해"라고 하면 됩니다.
+**완료 버튼이 깨우는 세션.** mod가 돌면 완료 버튼은 `submittedAt`만 쓰고 mod가 전합니다. mod가 멈췄을 때만 댓글을 남기고, 댓글은 페이지를 마지막으로 게시한 세션만 깨웁니다. 그래서 총괄 세션이 시작할 때 이 페이지를 `Artifact read`로 읽고 같은 내용을 `url`로 다시 게시해 감시를 겁니다(`icon`·`capabilities`는 넘기지 않음). 감시 세션이 없으면 사용자가 총괄 세션에 "통합 대기함 반영해"라고 하면 됩니다.
 
-**페이지 코드 고치기.** `unified-board.html`을 고쳐 같은 URL로 다시 게시합니다(글꼴 파일은 단독 대기함 3단계처럼 `files`로). 게시 전 `node --check`와 headless 브라우저 pageerror 0을 확인합니다. 저장소 규칙(`items`·`projects`·`decisions`·`status` 모두 읽기 view, 쓰기 admin)은 `capabilities`를 넘길 때 그대로 다시 적습니다. 다시 게시한 세션이 감시를 가져가므로, ops가 아닌 세션이 게시했으면 끝난 뒤 ops 조율 세션에 다시 게시해 감시를 걸어 달라고 알립니다.
+**페이지 코드 고치기.** `unified-board.html`을 고쳐 같은 URL로 다시 게시합니다(글꼴 파일은 단독 대기함 3단계처럼 `files`로). 게시 전 `node --check`와 headless 브라우저 pageerror 0을 확인합니다. 저장소 규칙(`items`·`projects`·`decisions`·`status`·`live` 모두 읽기 view, 쓰기 admin)은 `capabilities`를 넘길 때 그대로 다시 적습니다. 다시 게시한 세션이 감시를 가져가므로, 총괄 세션이 아닌 세션이 게시했으면 끝난 뒤 총괄 세션에 다시 게시해 감시를 걸어 달라고 알립니다.
 
 ## 단독 대기함
 
@@ -76,7 +85,7 @@ description: Use when decisions are waiting on the user (other sessions, subagen
 
 ### 단독 대기함 순서
 
-0. **어느 대기함인지 정하기.** 조율 세션이면 단독 대기함을 만들지 않고 위 "통합 대기함"에 올립니다. 조율 밖에서 같은 일로 이미 만든 단독 대기함이 있으면(이 대화에서 게시했거나 사용자가 링크를 줌) 6단계로 갱신하고, 없을 때만 3단계로 새로 만듭니다. 개인 Artifact URL은 저장소 문서나 이 스킬에 적지 않습니다.
+0. **어느 대기함인지 정하기.** 총괄 조율 세션이면 단독 대기함을 만들지 않고 위 "통합 대기함"에 올립니다. 조율 밖에서 같은 일로 이미 만든 단독 대기함이 있으면(이 대화에서 게시했거나 사용자가 링크를 줌) 6단계로 갱신하고, 없을 때만 3단계로 새로 만듭니다. 개인 Artifact URL은 저장소 문서나 이 스킬에 적지 않습니다.
 1. **질문 원문 확인.** 기억이나 요약으로 쓰지 않습니다. 결정을 기다리는 세션의 마지막 답변을 transcript에서 읽습니다.
    - 위치: `~/.claude/projects/<작업 디렉터리의 / 를 - 로 바꾼 이름>/` 안에서 가장 최근 `.jsonl`. 워크트리 세션이면 워크트리 경로 기준 디렉터리입니다.
    - 큰 파일이므로 python으로 마지막 `type == "assistant"`의 text 블록만 뽑습니다. `isSidechain`이 참인 줄은 건너뜁니다. 그 뒤에 사용자 메시지가 없어야 아직 답을 기다리는 상태입니다.
@@ -114,11 +123,14 @@ description: Use when decisions are waiting on the user (other sessions, subagen
 | `capabilities` 없이 처음 게시 | 선택이 사용자 브라우저에만 남아 내가 읽지 못함 | 처음 게시 때 `{"db": {}, "user": {}, "comments": {}}` |
 | 완료 버튼 댓글 본문만 보고 전달 | 댓글은 버튼을 누른 순간의 화면 내용이라 그 뒤 수정이 빠질 수 있음 | 전달 직전에 저장소를 다시 읽음 |
 | 갱신할 때 새 경로로 게시 | 대기함 URL이 둘이 됨 | 6단계: 같은 파일 또는 `url` |
-| 조율 세션이 프로젝트별 단독 대기함을 따로 만들거나 갱신 | 결정 지점이 다시 여러 곳으로 흩어짐 | 통합 대기함 `items`에 올림 |
-| 통합 대기함 항목을 올리려고 페이지를 다시 게시 | 다른 조율 세션의 게시와 충돌, 감시 세션이 바뀜 | `ArtifactData`로 `items`만 씀 |
-| 반영할 때 선점 없이 전달 | 같은 댓글로 깨어난 두 세션이 같은 결정을 두 번 전달 | 반영하기 3단계: `if_version`으로 `routedAt` 선점 |
+| 총괄 세션이 프로젝트별 단독 대기함을 따로 만들거나 갱신 | 결정 지점이 다시 여러 곳으로 흩어짐 | 통합 대기함 `items`에 올림 |
+| 통합 대기함 항목을 올리려고 페이지를 다시 게시 | 감시 세션이 바뀌고 다른 게시와 충돌 | `ArtifactData`로 `items`만 씀 |
+| 반영할 때 선점 없이 전달 | mod와 총괄 세션이 같은 결정을 두 번 전달 | 반영하기 3단계: `if_version`으로 `routedAt` 선점 |
+| mod가 전한 항목을 그 자리에서 바로 지움 | 사용자가 "전달됨"을 보지 못함 | 하루 지난 것만 정리(반영하기 6단계) |
 | 템플릿 예시 항목을 남김 | "예시:" 결정이 사용자에게 보임 | 2단계에서 예시 지우기 |
 | ITEMS를 스크립트로 통째로 갈아 끼우거나 항목 필드를 기억으로 씀 | `];` 뒤의 `var state`·`var draft` 선언까지 지워지거나(`state is not defined`), `more`·`label`이 빠지고 `mineText`가 선택지 안에 들어가 `.map` 오류로 화면이 빈다(2026-10-21 두 번 깨짐) | ITEMS 안쪽만 Edit으로 고치고 필드는 템플릿 예시를 그대로 따른다. 게시 전 `python3 -m http.server --directory <폴더>`로 띄워 headless 브라우저에서 pageerror가 0인지 확인한다 |
 | 저장할 때마다 알림이 온다고 가정 | 오지 않음 | 완료 버튼 댓글이나 사용자의 `<reply>`가 왔을 때 읽음 |
 | 스크립트로 ITEMS를 바꾸다 위치 계산이 어긋나 문법이 깨짐 | 페이지가 빈 대기함으로 보임(2026-10-19 v71) | 게시 전에 마지막 `<script>` 내용을 파일로 뽑아 `node --check`로 확인. 위치(index)를 구한 뒤 다른 치환을 먼저 하지 않음 |
 | 새 결정에 예전에 쓴 id(예: `deploy632`)를 다시 씀 | 저장소에 남은 옛 선택이 그 항목의 답으로 집계돼, 선택지와 맞지 않는 빈 답이 전달됨(2026-10-27) | 새 항목 id를 짓기 전에 `ArtifactData list collection="decisions"`로 이미 있는 id를 보고, 겹치면 날짜나 접미사를 붙임(`deploy632b`) |
+| 항목에 받을 세션(`session`)을 비워 올림 | mod가 총괄 세션에 보내 한 번 더 중계됨 | 이슈 세션 질문이면 그 세션 id를 넣음 |
+| 세션 설명에 상태(`state`)를 손으로 씀 | mod의 실시간 값과 어긋남 | `note`·`waitsFor`·`recentDone`·`artifacts`만 씀 |
