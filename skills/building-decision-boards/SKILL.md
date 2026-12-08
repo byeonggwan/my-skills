@@ -21,7 +21,10 @@ description: Use when decisions are waiting on the user (other sessions, subagen
 
 ## 통합 대기함
 
-대시보드라고도 부릅니다. 모든 프로젝트의 결정 목록과 이슈 세션 칸반(프로젝트 줄 × 단계 칸)을 한 페이지에 보입니다. 총괄 조율 세션(big-brother) 옆 패널이나 넓은 화면 전체로 띄우고, 휴대폰은 같은 주소를 엽니다.
+대시보드라고도 부릅니다. 모든 프로젝트의 결정 목록과 이슈 세션 칸반(프로젝트 줄 × 단계 칸)을 보입니다. 화면은 두 가지이고 같은 저장소를 씁니다.
+- **패널(주 화면)**: 총괄 조율 세션(big-brother) 옆에 mod가 그리는 "통합 현황" 패널입니다. mod가 시작할 때 열고, 닫았으면 `/board`(창 전체는 `/board full`)로 다시 엽니다. 넓으면 왼쪽 칸반·오른쪽 결정 목록, 좁으면 결정 목록이 위입니다. 결정을 누르면 패널 안에서 선택지(숫자 키)·메모·"저장하고 다음", "보낼 내용 확인" → "완료하고 보내기"까지 합니다. 칸반 카드를 누르면 그 세션을 옆에 엽니다.
+- **페이지(휴대폰·브라우저)**: 이 Artifact 페이지(원본 `unified-board.html`)입니다. 패널과 같은 칸반·결정 목록·고르기·보내기가 있고, 1100px 이상이면 칸반과 결정 열을 나란히, 좁으면 결정이 위입니다. 데스크톱 앱으로 설치하면 자기 창(1920×1080)과 새 결정 알림을 씁니다.
+- 칸반 단계: 내 답 필요(세션이 묻는 중·`waitsFor: user`·답을 기다리는 결정이 있음) → 총괄 차례(`waitsFor: coordinator`) → 작업 중 → 끝남·확인 전(안 읽음) → 쉬는 중 → 최근 끝낸 일(7일, `recentDone`). 상태는 앱 세션 목록이 기준이고, 사람 말은 `status`에서 붙입니다.
 
 **찾기.** URL은 총괄 부록(상위 폴더 프로젝트 메모리 `coordinator-appendix`)에 있습니다. 없으면 `Artifact list`에서 제목 "통합 결정 대기함"을 찾아 그 부록에 적습니다. 개인 Artifact URL이므로 저장소 문서나 이 스킬에는 적지 않습니다.
 
@@ -38,7 +41,9 @@ description: Use when decisions are waiting on the user (other sessions, subagen
 
 **프로젝트 소속.** 페이지는 세션을 ① 제목의 이슈 키 접두어가 `projects/<키>.prefix`와 맞으면 그 프로젝트 ② 작업 폴더(`cwd`)가 `paths` 중 하나로 시작하면 그 프로젝트 ③ 둘 다 아니면 `OPS` 순서로 묶습니다.
 
-**mod(`decision-board`).** 총괄 세션에만 설치하는 앱 보조 프로그램입니다. ① 1분마다 앱 세션 목록을 `live/sessions`에 씁니다. 그래서 총괄 세션은 세션 상태를 손으로 쓰지 않습니다. ② 30초마다 `submittedAt`이 있고 아직 전달되지 않은 결정을 선점한 뒤 `items.session`, 그 세션이 없으면 `owner`(총괄 세션)에 원문 그대로 보냅니다(형식은 "반영하기" 4단계와 같음). 해석·요약하지 않습니다. 둘 다 못 찾거나 보내지 못하면 선점을 풀고 `routeError`를 남기며(페이지에 "전달 실패", 다시 보내기 가능), 사용자가 다시 보낼 때까지 재시도하지 않습니다. ③ 심장 박동을 `live/router`에 씁니다. 여러 세션에 떠도 잠금으로 한 곳만 일합니다. 항목은 지우지 않습니다(사용자가 "전달됨"을 볼 수 있게). 설치·고치기는 `plugin-authoring` 스킬을 따릅니다.
+**mod(`decision-board`).** 총괄 세션에만 설치하는 앱 보조 프로그램입니다. ① 1분마다 앱 세션 목록을 `live/sessions`에 씁니다. 그래서 총괄 세션은 세션 상태를 손으로 쓰지 않습니다. ② 30초마다 `submittedAt`이 있고 아직 전달되지 않은 결정을 선점한 뒤 `items.session`, 그 세션이 없으면 `owner`(총괄 세션)에 원문 그대로 보냅니다(형식은 "반영하기" 4단계와 같음). 해석·요약하지 않습니다. 둘 다 못 찾거나 보내지 못하면 선점을 풀고 `routeError`를 남기며(페이지에 "전달 실패", 다시 보내기 가능), 사용자가 다시 보낼 때까지 재시도하지 않습니다. ③ 심장 박동을 `live/router`에 씁니다. 여러 세션에 떠도 잠금으로 한 곳만 일합니다. 항목은 지우지 않습니다(사용자가 "전달됨"을 볼 수 있게). ④ 위 "패널"을 그립니다.
+- **소스**: 이 스킬의 `mod/decision-board/`(대기함 주소는 넣지 않음. `local/board.json`에 `{"url": "<대기함 URL>"}`을 두면 mod가 읽음, 추적 안 함). 고칠 때는 `plugin-authoring` 스킬을 따르고 `claude plugin validate`·`claude plugin test`를 통과시킵니다.
+- **설치**: 총괄 세션에서만 합니다. 그 세션에서 `plugin-authoring` 스킬을 불러 mod 폴더 감시를 켠 뒤, `mod/decision-board/`를 그 스킬이 알려 주는 이 세션의 mods 폴더(`~/.claude/dev-mods/<세션 id>/decision-board/`)로 복사합니다. 앱이 "이 세션에서 Claude가 쓰는 mod를 켤까요?"를 한 번 묻고, 사용자가 켜면 그 차례가 끝날 때 읽히고 패널이 열립니다. 앱을 다시 시작해도 켠 폴더는 다시 읽힙니다. 소스를 고쳤으면 다시 복사합니다. 사용자 설정(모든 세션)에는 설치하지 않습니다.
 
 **항목 올리기.** 사용자에게 물을 질문은 질문한 이슈 세션이 직접 올리는 것이 기본이고(총괄 세션이 바쁘지 않게), 올리지 않았으면 총괄 세션이 대신 올립니다. 총괄 세션이 올릴 때 질문 원문 확인은 아래 단독 대기함 1단계와 같습니다. 항목 필드는 템플릿 ITEMS와 같고 다음이 더 있습니다.
 - `project`: `projects`의 키(예: `PROJ`). `owner`: 총괄 세션 이름. `ownerLabel`: 추천 배지에 쓸 짧은 이름(예: `총괄 조율`). `createdAt`: ISO 시각.
@@ -69,7 +74,7 @@ description: Use when decisions are waiting on the user (other sessions, subagen
 
 **완료 버튼이 깨우는 세션.** mod가 돌면 완료 버튼은 `submittedAt`만 쓰고 mod가 전합니다. mod가 멈췄을 때만 댓글을 남기고, 댓글은 페이지를 마지막으로 게시한 세션만 깨웁니다. 그래서 총괄 세션이 시작할 때 이 페이지를 `Artifact read`로 읽고 같은 내용을 `url`로 다시 게시해 감시를 겁니다(`icon`·`capabilities`는 넘기지 않음). 감시 세션이 없으면 사용자가 총괄 세션에 "통합 대기함 반영해"라고 하면 됩니다.
 
-**페이지 코드 고치기.** `unified-board.html`을 고쳐 같은 URL로 다시 게시합니다(글꼴 파일은 단독 대기함 3단계처럼 `files`로). 게시 전 `node --check`와 headless 브라우저 pageerror 0을 확인합니다. 저장소 규칙(`items`·`projects`·`decisions`·`status`·`live` 모두 읽기 view, 쓰기 admin)은 `capabilities`를 넘길 때 그대로 다시 적습니다. 다시 게시한 세션이 감시를 가져가므로, 총괄 세션이 아닌 세션이 게시했으면 끝난 뒤 총괄 세션에 다시 게시해 감시를 걸어 달라고 알립니다.
+**페이지 코드 고치기.** `unified-board.html`을 고쳐 같은 URL로 다시 게시합니다(글꼴 파일은 단독 대기함 3단계처럼 `files`로). 게시 전 `node --check`와 headless 브라우저 pageerror 0을 확인합니다. `capabilities`는 `db`(규칙: `items`·`projects`·`decisions`·`status`·`live` 모두 읽기 view, 쓰기 admin), `user`, `comments`, `desktop`이고, 넘길 때 그대로 다시 적습니다. 패널과 페이지는 같은 저장소를 보므로, 단계·필드를 바꾸면 `mod/decision-board/hooks/register.tsx`도 함께 고칩니다. 다시 게시한 세션이 감시를 가져가므로, 총괄 세션이 아닌 세션이 게시했으면 끝난 뒤 총괄 세션에 다시 게시해 감시를 걸어 달라고 알립니다.
 
 ## 단독 대기함
 
@@ -134,3 +139,4 @@ description: Use when decisions are waiting on the user (other sessions, subagen
 | 새 결정에 예전에 쓴 id(예: `deploy632`)를 다시 씀 | 저장소에 남은 옛 선택이 그 항목의 답으로 집계돼, 선택지와 맞지 않는 빈 답이 전달됨(2026-10-27) | 새 항목 id를 짓기 전에 `ArtifactData list collection="decisions"`로 이미 있는 id를 보고, 겹치면 날짜나 접미사를 붙임(`deploy632b`) |
 | 항목에 받을 세션(`session`)을 비워 올림 | mod가 총괄 세션에 보내 한 번 더 중계됨 | 이슈 세션 질문이면 그 세션 id를 넣음 |
 | 세션 설명에 상태(`state`)를 손으로 씀 | mod의 실시간 값과 어긋남 | `note`·`waitsFor`·`recentDone`·`artifacts`만 씀 |
+| mod를 사용자 설정(모든 세션)에 설치 | 모든 세션에 패널이 열리고 잠금을 다툼 | 총괄 세션의 mods 폴더에만 복사 |

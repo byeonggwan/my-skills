@@ -1,0 +1,1 @@
+{ "name": "decision-board", "version": "0.2.0", "description": "통합 결정 대기함: 프로젝트별 이슈 칸반과 결정 패널, 고른 결정을 이슈 세션에 그대로 전달, 앱 세션 상태를 대기함에 기록", "license": "MIT", "types": "./types/index.d.ts" }
