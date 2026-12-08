@@ -502,6 +502,8 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .
     var re = new RegExp('(^|[^A-Z0-9-])' + k + '(?![0-9])');
     return ITEMS.filter(function (it) { return re.test(it.issue) || re.test(it.short); });
   }
+  // 아직 사용자 손을 기다리는 결정만(대기·고름·전달 실패). 전달된 결정은 카드에 보이되 "내 답 필요"로 세지 않는다(mod 패널과 같은 기준)
+  function openItemsFor(row) { return itemsFor(row).filter(function (it) { var p = phase(it.id); return p === 'wait' || p === 'saved' || p === 'failed'; }); }
   function stateBadge(r) {
     if (isAsk(r) && r.state !== 'needs_input') return '<span class="badge b-wait">답 대기</span>';
     var s = STATE[r.state];
@@ -521,7 +523,7 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .
   var REST_SHOW = 8, DONE_SHOW = 5;
   var openMore = {};  // 'rest-<key>' · 'done-<key>' → 펼침
   function stageOf(r) {
-    if (isAsk(r) || itemsFor(r).length) return 'ask';
+    if (isAsk(r) || openItemsFor(r).length) return 'ask';
     if (r.waitsFor === 'coordinator' || r.waitsFor === 'hub') return 'coord';
     if (r.state === 'working') return 'work';
     if (r.state === 'unread') return 'unread';
