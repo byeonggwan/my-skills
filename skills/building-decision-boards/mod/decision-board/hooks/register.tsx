@@ -104,6 +104,7 @@ type Api = {
   storeSet: (k: string, v: any, o?: any) => Promise<any>
   id: () => Promise<string>
   send: (a: any) => Promise<any>
+  submit: (text: string) => Promise<any>
   toast: (t: string) => void
   getData: () => Promise<BoardData>
   setData: (f: (d: BoardData) => BoardData) => Promise<unknown>
@@ -244,6 +245,10 @@ async function route(d: BoardData, all: any[]) {
     if (target) {
       // 앱 세션 목록의 id(local_…)는 문자열 주소로 보낸다({ sessionId }는 CLI 쪽 id만 받는다)
       try { const sent: any = await S.send({ to: String(target.sessionId), text } as any); ok = sent?.isDelivered !== false; why = sent?.reason || '' } catch (err) { why = String(err) }
+    } else if (!it.targetSession) {
+      // 받을 이슈 세션이 없으면 총괄 세션(이 mod가 도는 세션) 몫이다. 앱 세션 목록은 자기 자신을 빼고 주므로
+      // owner 이름으로는 찾을 수 없다: 이 세션 대화에 직접 넣는다
+      try { await S.submit(text + (to ? ` (받을 세션: ${to})` : '')); ok = true } catch (err) { why = String(err) }
     } else why = `받을 세션 "${to}"을(를) 찾지 못함(보관됐거나 끝남)`
     if (!ok) {
       const cur: any = await db({ action: 'get', collection: 'decisions', doc_id: id })
@@ -332,6 +337,7 @@ export const register: Register = on => {
       storeSet: (k, v, o) => $.store.set(k, v, o),
       id: () => $.session.id(),
       send: a => $.session.send(a),
+      submit: text => $.prompt.submit({ text }),
       toast: t => { $.ui.toast(t) },
       getData: () => read($, dataAtom),
       setData: f => update($, dataAtom, f),
