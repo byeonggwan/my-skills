@@ -5,12 +5,13 @@ export type Item = {
   id: string; project: string; issue: string; short: string; title: string
   context: string[]; options: Option[]; mineText: string
   owner: string; targetSession: string; targetTitle: string; createdAt: string
+  links: { label: string; url: string }[]
 }
 export type Dec = {
   choice?: string; note?: string; savedAt?: string; submittedAt?: string
   routedAt?: string; routeFailedAt?: string; routeError?: string; version: number
 }
-export type Project = { key: string; name: string; prefix: string; order: number; paths: string[] }
+export type Project = { key: string; name: string; prefix: string; order: number; paths: string[]; issueUrl: string }
 export type BoardData = {
   sessions: Row[]; items: Item[]; decs: Record<string, Dec>; projects: Project[]
   done: Record<string, { at: string; text: string }[]>

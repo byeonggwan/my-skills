@@ -169,6 +169,9 @@ a { color: hsl(var(--info)); text-underline-offset: 2px; }
 
 /* ---------- 결정 상세 ---------- */
 .detail { max-width: 860px; font-size: 17px; }
+a.ik { color: hsl(var(--primary)); text-decoration: underline; text-underline-offset: 2px; }
+.ilinks { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 14px; margin: 8px 0 0; }
+.ilinks b { font-weight: 600; color: hsl(var(--muted-foreground)); }
 .crumb { font-size: 14px; color: hsl(var(--muted-foreground)); display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 .detail h1 { font-size: 24px; line-height: 1.4; margin: 8px 0 14px; letter-spacing: -0.01em; }
 .detail h2 { font-size: 16px; margin: 22px 0 10px; }
@@ -327,6 +330,18 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .
   function isStr(v) { return typeof v === 'string' && v.trim() !== ''; }
   function strList(v) { return Array.isArray(v) ? v.filter(function (x) { return typeof x === 'string'; }) : []; }
   function isHttps(u) { return isStr(u) && u.indexOf('https://') === 0; }
+  // 이슈 키(PROJ-123)를 그 프로젝트 issueUrl로 링크. 이스케이프한 뒤에 덧씌운다(키에는 이스케이프할 글자가 없음)
+  function issueUrl(key) {
+    var m = /^([A-Z][A-Z0-9]*)-\d+$/.exec(key || ''); if (!m) return '';
+    var ks = Object.keys(PROJECTS);
+    for (var i = 0; i < ks.length; i++) {
+      var p = PROJECTS[ks[i]] || {};
+      if ((isStr(p.prefix) ? p.prefix : ks[i]) === m[1] && isHttps(p.issueUrl)) return p.issueUrl + key;
+    }
+    return '';
+  }
+  function ilink(key) { var u = issueUrl(key); return u ? '<a class="ik" href="' + esc(u) + '" target="_blank" rel="noopener">' + esc(key) + '</a>' : esc(key); }
+  function lk(s) { return esc(s).replace(/\b[A-Z][A-Z0-9]*-\d+\b/g, function (k) { return issueUrl(k) ? ilink(k) : k; }); }
   function byId(id) { for (var i = 0; i < ITEMS.length; i++) if (ITEMS[i].id === id) return ITEMS[i]; return null; }
   function badById(id) { for (var i = 0; i < BAD.length; i++) if (BAD[i].id === id) return BAD[i]; return null; }
   function optLabel(item, key) { for (var i = 0; i < item.options.length; i++) if (item.options[i].key === key) return item.options[i].label + ': ' + item.options[i].title; return key === 'other' ? '다른 의견' : ''; }
@@ -370,7 +385,8 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .
     return { id: id, project: d.project, owner: d.owner, ownerLabel: isStr(d.ownerLabel) ? d.ownerLabel : d.owner,
       issue: d.issue, short: d.short, title: d.title, context: strList(d.context), options: opts,
       mineText: isStr(d.mineText) ? d.mineText : '', more: strList(d.more), createdAt: isStr(d.createdAt) ? d.createdAt : '',
-      session: isStr(d.session) ? d.session : '' };
+      session: isStr(d.session) ? d.session : '',
+      links: (Array.isArray(d.links) ? d.links : []).filter(function (l) { return l && isStr(l.label) && isHttps(l.url); }) };
   }
   function sortItems() {
     ITEMS.sort(function (a, b) {
@@ -638,7 +654,7 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .
           var shown = openMore['done-' + key] ? dl : dl.slice(0, DONE_SHOW);
           shown.forEach(function (e) {
             var dd = new Date(e.t);
-            body += '<div class="kd"><span class="tm">' + esc(shortDay(e.t)) + (e.dateOnly ? '' : ' ' + pad(dd.getHours()) + ':' + pad(dd.getMinutes())) + '</span>' + esc(e.text) + '</div>';
+            body += '<div class="kd"><span class="tm">' + esc(shortDay(e.t)) + (e.dateOnly ? '' : ' ' + pad(dd.getHours()) + ':' + pad(dd.getMinutes())) + '</span>' + lk(e.text) + '</div>';
           });
           if (dl.length > DONE_SHOW) body += '<button class="morebtn" data-more="done-' + esc(key) + '">' + (openMore['done-' + key] ? '줄이기' : '+' + (dl.length - DONE_SHOW) + '건 더') + '</button>';
         } else {
@@ -822,9 +838,10 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .
     var choice = d.choice != null ? d.choice : (saved.choice || '');
     var note = d.note != null ? d.note : (saved.note || '');
     var idx = ITEMS.indexOf(it);
-    var html = backBtn() + '<div class="detail"><div class="crumb"><span>' + esc(projName(it.project)) + '</span><span>·</span><span>' + esc(it.issue) + '</span><span>·</span><span>' + (idx + 1) + ' / ' + ITEMS.length + '</span>' + phaseBadge(it.id) + ageBadge(it) + '</div>' +
-      '<h1>' + esc(it.title) + '</h1>' +
-      (it.context.length ? '<div class="context"><ul>' + it.context.map(function (c) { return '<li>' + esc(c) + '</li>'; }).join('') + '</ul></div>' : '') +
+    var html = backBtn() + '<div class="detail"><div class="crumb"><span>' + esc(projName(it.project)) + '</span><span>·</span><span>' + lk(it.issue) + '</span><span>·</span><span>' + (idx + 1) + ' / ' + ITEMS.length + '</span>' + phaseBadge(it.id) + ageBadge(it) + '</div>' +
+      '<h1>' + lk(it.title) + '</h1>' +
+      (it.links.length ? '<div class="ilinks"><b>관련 이슈</b>' + it.links.map(function (l) { return '<a class="ik" href="' + esc(l.url) + '" target="_blank" rel="noopener">' + esc(l.label) + '</a>'; }).join('') + '</div>' : '') +
+      (it.context.length ? '<div class="context"><ul>' + it.context.map(function (c) { return '<li>' + lk(c) + '</li>'; }).join('') + '</ul></div>' : '') +
       '<h2>선택지</h2><div class="opts" role="radiogroup" aria-label="선택지">';
     allOpts(it).forEach(function (o, i) {
       var oid = 'opt-' + it.id + '-' + o.key;
@@ -832,13 +849,13 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .
         '<input type="radio" name="opt-' + esc(it.id) + '" id="' + esc(oid) + '" value="' + esc(o.key) + '"' + (choice === o.key ? ' checked' : '') + '>' +
         (i < 9 ? '<span class="kbd" aria-hidden="true">' + (i + 1) + '</span>' : '') +
         '<div class="head"><span class="who ' + o.who + '">' + esc(o.label) + '</span>' + (o.mine ? '<span class="who mine">' + esc(it.ownerLabel) + ' 추천</span>' : '') + '</div>' +
-        '<h3>' + esc(o.title) + '</h3>' +
-        (o.points.length ? '<ul>' + o.points.map(function (p) { return '<li>' + esc(p) + '</li>'; }).join('') + '</ul>' : '') +
+        '<h3>' + lk(o.title) + '</h3>' +
+        (o.points.length ? '<ul>' + o.points.map(function (p) { return '<li>' + lk(p) + '</li>'; }).join('') + '</ul>' : '') +
         (o.figure ? '<div class="fig">' + figureImg(o.figure) + (o.figureCaption ? '<p class="figcap">' + esc(o.figureCaption) + '</p>' : '') + '</div>' : '') +
-        (o.tradeoff ? '<p class="tradeoff">' + esc(o.tradeoff) + '</p>' : '') + '</label>';
+        (o.tradeoff ? '<p class="tradeoff">' + lk(o.tradeoff) + '</p>' : '') + '</label>';
     });
     html += '</div>' +
-      (it.mineText ? '<div class="mine-note"><b>' + esc(it.ownerLabel) + ' 의견</b>' + esc(it.mineText) + '</div>' : '') +
+      (it.mineText ? '<div class="mine-note"><b>' + esc(it.ownerLabel) + ' 의견</b>' + lk(it.mineText) + '</div>' : '') +
       '<div class="note"><label for="note-' + esc(it.id) + '">메모 (선택 사항 · "다른 의견"이면 여기에 적어 주세요)</label>' +
       '<textarea id="note-' + esc(it.id) + '" placeholder="예: 권장안으로 하되 이 부분만 바꿔 주세요">' + esc(note) + '</textarea></div>' +
       (it.more.length ? '<div class="more"><b>더 알아 두면 좋은 내용</b><ul>' + it.more.map(function (m) { return '<li>' + esc(m) + '</li>'; }).join('') + '</ul></div>' : '') +
@@ -877,7 +894,7 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .
       html += '<h2>' + esc(projName(key)) + '</h2><div class="sumlist">';
       mine.forEach(function (it) {
         var s = state[it.id] || {};
-        html += '<div class="card sumrow"><div class="top2"><b>' + esc(it.short) + '</b>' + phaseBadge(it.id) + '<span class="spacer" style="flex:1"></span>' +
+        html += '<div class="card sumrow"><div class="top2"><b>' + lk(it.short) + '</b>' + phaseBadge(it.id) + '<span class="spacer" style="flex:1"></span>' +
           '<button class="linkbtn" data-go="d' + esc(it.id) + '">' + (s.choice ? '다시 보기' : '고르러 가기') + '</button></div>' +
           '<span class="pick' + (s.choice ? '' : ' none') + '">' + (s.choice ? esc(optLabel(it, s.choice)) : '아직 고르지 않았습니다') + '</span>' +
           (s.note ? '<span class="n">메모: ' + esc(s.note) + '</span>' : '') + '</div>';

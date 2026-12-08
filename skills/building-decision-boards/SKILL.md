@@ -32,7 +32,7 @@ description: Use when decisions are waiting on the user (other sessions, subagen
 
 | 컬렉션 | 누가 씀 | 내용 |
 | --- | --- | --- |
-| `projects/<프로젝트 키>` | 총괄 세션(그 키 문서가 없을 때) | `name`(줄 머리글, 예: `<제품 이름> (<키>)`), `order`(숫자), `links`(`[{label, url}]`, 그 프로젝트 현황판 등. `https://`만 보임), `prefix`(세션 제목의 이슈 키 접두어, 예: `PROJ`. 없으면 문서 id), `paths`(선택, 그 프로젝트 작업 폴더 접두어 목록) |
+| `projects/<프로젝트 키>` | 총괄 세션(그 키 문서가 없을 때) | `name`(줄 머리글, 예: `<제품 이름> (<키>)`), `order`(숫자), `links`(`[{label, url}]`, 그 프로젝트 현황판 등. `https://`만 보임), `prefix`(세션 제목의 이슈 키 접두어, 예: `PROJ`. 없으면 문서 id), `paths`(선택, 그 프로젝트 작업 폴더 접두어 목록), `issueUrl`(이슈 주소 앞부분, 예: `https://<트래커>/browse/`. 있으면 페이지·패널이 글 속 `<prefix>-<번호>`를 그 이슈 링크로 바꿈) |
 | `items/<id>` | 질문한 이슈 세션 또는 총괄 세션 | 결정 하나. 올린 뒤 고치지 않고, 전달되면 총괄 세션이 다음 턴에 지움 |
 | `decisions/<id>` | 페이지(사용자 선택·보내기), mod·총괄 세션(전달 기록) | `choice`, `note`, `savedAt`, `project`, `owner`, `submittedAt`(보낸 시각). 전달한 쪽이 `routedAt`, `routedTo`, `routedBy`를, 실패하면 mod가 `routeError`·`routeFailedAt`을 덧붙임 |
 | `status/<프로젝트 키>` | 총괄 세션 | 사람이 읽는 세션 설명·최근 끝낸 일·산출물(아래 "세션 설명 쓰기"). 프로젝트마다 문서 하나 |
@@ -50,6 +50,7 @@ description: Use when decisions are waiting on the user (other sessions, subagen
 - `session`: 결정을 받을 이슈 세션 id(`local_…`, 이슈 세션이면 자기 id). mod가 이 세션에 바로 보냅니다. 총괄 세션 자신이 받을 결정(푸시·배포 승인 등)이면 비웁니다. 다른 이름(`targetSession` 등)은 쓰지 않습니다.
 - 필수: `project`, `owner`, `issue`, `short`, `title`, `options`(각 `key`·`label`·`title`). 하나라도 빠지면 페이지가 "형식 오류" 항목으로 따로 보여 주므로, 그런 항목이 보이면 지우고 다시 올립니다.
 - `id`는 `<프로젝트 소문자>-<이슈 번호>-<짧은 영문>-<MMDD>`(예: `proj-123-store-1207`). 이슈 번호가 없는 일은 번호 자리에 대상 영문 이름(예: `ops-cmsphp-commit-1208`). 올리기 전에 `ArtifactData list collection="decisions"`로 같은 id가 없는지 봅니다. 지운 항목의 id도 다시 쓰지 않습니다(옛 선택이 붙음).
+- 이슈는 항상 전체 키(`PROJ-123`, 번호만 쓰지 않음)로 쓰고, 관련 이슈마다 `links`(`[{label, url}]`, label에 키와 짧은 제목)를 넣습니다. 페이지·패널은 상세 머리에 "관련 이슈" 링크 줄을 그리고, 글 속 키도 `projects/<키>.issueUrl`로 링크합니다(2026-12-08 사용자: "이슈 명시 시에는 반드시 링크로 연결한다").
 - `figure`(SVG)는 페이지가 이미지로 그리므로 SVG 안에 글꼴·스크립트를 기대하지 않습니다.
 - 여러 건은 `ArtifactData batch`로 한 번에 씁니다. 페이지를 다시 게시하지 않습니다.
 

@@ -165,6 +165,15 @@ async function lead(): Promise<boolean> {
   const r: any = await S.storeSet('leader', { host: me, beatAt: now }, { ifVersion: held?.version ?? 0 })
   return !!r?.isSet
 }
+// 이슈 키(PROJ-123) → 그 프로젝트 issueUrl 링크. Markdown 글에는 [키](주소)로 바꿔 넣는다
+function issueHref(key: string, projects: Project[]): string {
+  const m = /^([A-Z][A-Z0-9]*)-\d+$/.exec(key)
+  const p = m ? projects.find(x => (x.prefix || x.key) === m[1] && !!x.issueUrl) : undefined
+  return p ? p.issueUrl + key : ''
+}
+function mdLinks(s: string, projects: Project[]): string {
+  return s.replace(/\b[A-Z][A-Z0-9]*-\d+\b/g, k => { const u = issueHref(k, projects); return u ? `[${k}](${u})` : k })
+}
 function optText(item: any, key: string): string {
   if (key === 'other') return '다른 의견'
   const o = (Array.isArray(item.options) ? item.options : []).find((x: any) => x && x.key === key)
@@ -183,6 +192,7 @@ function toItem(doc: Doc): Item | null {
     })),
     mineText: str(x.mineText), owner: str(x.owner), targetSession: str(x.session) || str(x.targetSession), targetTitle: str(x.targetTitle),
     createdAt: str(x.createdAt),
+    links: (Array.isArray(x.links) ? x.links : []).filter((l: any) => l && typeof l.label === 'string' && typeof l.url === 'string' && l.url.startsWith('https://')).map((l: any) => ({ label: l.label, url: l.url })),
   }
 }
 
@@ -213,7 +223,7 @@ async function refresh(all?: any[]): Promise<BoardData> {
     })),
     items: items.map(toItem).filter((x): x is Item => !!x),
     decs: Object.fromEntries(decs.map(d => [d.id, { ...(d.data as any), version: d.version }])),
-    projects: projs.map(p => ({ key: p.id, name: str(p.data.name) || p.id, prefix: str(p.data.prefix) || p.id, order: Number(p.data.order) || 99, paths: Array.isArray(p.data.paths) ? p.data.paths.filter((q: unknown) => typeof q === 'string') : [] }))
+    projects: projs.map(p => ({ key: p.id, name: str(p.data.name) || p.id, prefix: str(p.data.prefix) || p.id, order: Number(p.data.order) || 99, paths: Array.isArray(p.data.paths) ? p.data.paths.filter((q: unknown) => typeof q === 'string') : [], issueUrl: str(p.data.issueUrl).startsWith('https://') ? str(p.data.issueUrl) : '' }))
       .sort((a, b) => a.order - b.order),
     done,
     at: new Date().toISOString(), error: '',
@@ -360,7 +370,7 @@ export const register: Register = on => {
   })
 
   on('ui.render', { component: 'Pane', requestId: PANE }, async ($, e) => {
-    const { Box, Text, Button, Input, Markdown } = $.ui.resolve(e)
+    const { Box, Text, Button, Input, Markdown, Link } = $.ui.resolve(e)
     const d = await read($, dataAtom)
     const v = await read($, viewAtom)
     const cols = (e.props as any)?.bodyColumns ?? e.viewport?.columns ?? 100
@@ -488,7 +498,17 @@ export const register: Register = on => {
             <Text color={PHASE_COLOR[ph]}>{PHASE_TEXT[ph]}</Text>
           </Box>
           <Text size="heading" weight="semibold">{it.title}</Text>
-          {it.context.length ? <Markdown text={it.context.map(c => '- ' + c).join('\n')} /> : null}
+          {(() => {
+            const keys = Array.from(new Set((it.issue + ' ' + it.title).match(/\b[A-Z][A-Z0-9]*-\d+\b/g) || [])).filter(k => issueHref(k, d.projects) && !(it.links || []).some(l => l.label.includes(k)))
+            const ls = (it.links || []).concat(keys.map(k => ({ label: k, url: issueHref(k, d.projects) })))
+            return ls.length ? (
+              <Box flexDirection="row" gap={2} flexWrap="wrap">
+                <Text dimColor>관련 이슈</Text>
+                {ls.map(l => <Link key={'l-' + l.url} href={l.url} label={l.label} />)}
+              </Box>
+            ) : null
+          })()}
+          {it.context.length ? <Markdown text={it.context.map(c => '- ' + mdLinks(c, d.projects)).join('\n')} /> : null}
           <Text weight="semibold">선택지</Text>
           {it.options.concat([{ key: 'other', label: '다른 의견', title: '아래 메모에 직접 적습니다', points: [], tradeoff: '', mine: false }]).map((o, i) => (
             <Box key={'o-' + o.key} flexDirection="column" borderStyle="round" borderColor={pick === o.key ? 'success' : 'subtle'} paddingX={1}>
@@ -497,7 +517,7 @@ export const register: Register = on => {
                 {o.label ? <Text dimColor>{o.label + (o.mine ? ' · 추천' : '') + '  '}</Text> : null}
                 <Text weight="semibold">{o.title}</Text>
               </Button>
-              {(o.points || []).length ? <Markdown text={(o.points || []).map(p => '- ' + p).join('\n')} /> : null}
+              {(o.points || []).length ? <Markdown text={(o.points || []).map(p => '- ' + mdLinks(p, d.projects)).join('\n')} /> : null}
               {o.tradeoff ? <Text dimColor>{o.tradeoff}</Text> : null}
             </Box>
           ))}
