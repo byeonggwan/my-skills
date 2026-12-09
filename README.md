@@ -1,13 +1,12 @@
 # Claude Code 사용자 설정
 
-`~/.claude`에서 직접 관리하는 사용자 범위 스킬·에이전트·훅이다. `~/.claude`에는 인증 파일·대화 기록·메모리가 함께 있으므로, `.gitignore`의 허용 목록에 적은 경로만 추적한다.
+`~/.claude`에서 직접 관리하는 사용자 범위 스킬·훅이다. `~/.claude`에는 인증 파일·대화 기록·메모리가 함께 있으므로, `.gitignore`의 허용 목록에 적은 경로만 추적한다.
 
 ## 구성
 
 | 경로 | 내용 |
 | --- | --- |
 | `skills/` | 범용 스킬. 환경 전용 파일은 각 스킬의 `local/`에 두며 이 저장소에 넣지 않는다 |
-| `agents/` | 사용자 정의 서브에이전트 |
 | `tools/pre-commit` | 금지어 검사 훅. `ln -s ../../tools/pre-commit .git/hooks/pre-commit` |
 | `settings.env.example.json` | settings.json에 넣을 환경변수 예시 |
 
