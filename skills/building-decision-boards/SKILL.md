@@ -23,7 +23,7 @@ description: Use when decisions are waiting on the user (other sessions, subagen
 
 대시보드라고도 부릅니다. 모든 프로젝트의 결정 목록과 이슈 세션 칸반(프로젝트 줄 × 단계 칸)을 보입니다. 화면은 두 가지이고 같은 저장소를 씁니다.
 - **패널(주 화면)**: 총괄 조율 세션(big-brother) 옆에 mod가 그리는 "통합 현황" 패널입니다. mod가 시작할 때 열고, 닫았으면 `/board`(창 전체는 `/board full`)로 다시 엽니다. 넓으면 왼쪽 칸반·오른쪽 결정 목록, 좁으면 결정 목록이 위입니다. 결정을 누르면 패널 안에서 선택지(숫자 키)·메모·"저장하고 다음", "보낼 내용 확인" → "완료하고 보내기"까지 합니다. 칸반 카드를 누르면 그 세션을 옆에 엽니다.
-- **페이지(휴대폰·브라우저)**: 이 Artifact 페이지(원본 `unified-board.html`)입니다. 패널과 같은 칸반·결정 목록·고르기·보내기가 있고, 1100px 이상이면 칸반과 결정 열을 나란히, 좁으면 결정이 위입니다. 데스크톱 앱으로 설치하면 자기 창(1920×1080)과 새 결정 알림을 씁니다.
+- **페이지(휴대폰·브라우저)**: 이 Artifact 페이지(원본 `unified-board.html`)입니다. 2026-12-11 재디자인("아무리 봐도 눈에 안 들어온다")으로 사용자가 알아야 하는 순서대로 위에서 아래로 놓습니다: ① 내가 결정할 것(결정 카드: 짧은 이름·질문·추천안·고르기) ② 막힌 것·위험(`issues[].risk`, `plan` 위험, 결정 없이 답을 기다리는 세션, 전달 실패) ③ 이슈 진행(이슈마다 한 줄: 이름·다음 일 / 설계→끝 7칸 공정 막대 / 예상, 줄을 누르면 지금·다음 전문) ④ 일정(`plan`, 날짜가 걸린 세로 목록, "n일 뒤") ⑤ 세션 상태 칸반(접힘). 1000px 이상이면 ①|② 띠와 ③|④가 두 열, 좁으면 한 열입니다. 결정 카드를 누르면 오른쪽 상세 창에서 고르기·메모·저장, "보낼 내용 확인" → "완료하고 보내기"까지 합니다. 데스크톱 앱으로 설치하면 자기 창(1920×1080)과 새 결정 알림을 씁니다.
 - 칸반 단계: 내 답 필요(세션이 묻는 중·`waitsFor: user`·답을 기다리는 결정이 있음) → 총괄 차례(`waitsFor: coordinator`) → 작업 중 → 끝남·확인 전(안 읽음) → 기다리는 중(이 세션 차례가 아니고 머지·외부 회신·다음 지시를 기다림. 카드에 `note`로 무엇을 기다리는지 보임). 할 일이 다 끝난 세션은 보관하므로 "기다리는 중"에 남기지 않습니다. 최근 끝낸 일(`recentDone`) 칸은 2026-12-08 사용자 요청("보지도 않네. 없애버리고")으로 뺐고, 데이터는 출근 브리핑용으로만 씁니다. 상태는 앱 세션 목록이 기준이고, 사람 말은 `status`에서 붙입니다.
 
 **찾기.** URL은 총괄 부록(상위 폴더 프로젝트 메모리 `coordinator-appendix`)에 있습니다. 없으면 `Artifact list`에서 제목 "통합 결정 대기함"을 찾아 그 부록에 적습니다. 개인 Artifact URL이므로 저장소 문서나 이 스킬에는 적지 않습니다.
@@ -72,10 +72,25 @@ description: Use when decisions are waiting on the user (other sessions, subagen
 4. `artifacts`는 산출물 색인 `[{title, url, at}]`입니다. 사용자용 페이지(화면기획서, 테크 스펙, 보고서, 현황판)가 새로 게시되면 앞에 더하고, 같은 `url`이면 `at`만 고쳐 맨 앞으로 옮깁니다. `title`은 무슨 문서인지 알 수 있게, `url`은 `https://`만, 30개까지. 통합 대기함 자신은 넣지 않습니다.
 5. 문서에 `project`, `writer`(총괄 세션 이름), `updatedAt`(ISO)을 함께 넣어 `ArtifactData set`으로 통째로 씁니다. 큰 목록은 scratchpad JSON을 `file_path`로 넘기고, 문서가 이미 있으면 직전에 읽은 `version`을 `if_version`으로 겁니다. 바뀐 프로젝트 문서만 씁니다.
 6. 세션 제목의 이슈 키로 페이지가 세션 카드와 `items`를 묶습니다. 그래서 세션 제목은 big-brother 규칙대로 이슈 키로 시작해야 합니다.
+7. **진행 표**(선택, 있으면 페이지 ③④에 보임): `goal`(프로젝트 목표 한 줄), `plan`(일정 `[{date, text, state, detail}]`, `state`는 `done`·`now`·`risk`·`next`, `date`는 `12-14`·`12-15~22`처럼 월-일), `issues`(이슈 진행 `[{key, url, title, step, note, next, eta, risk}]`, `step`은 0 설계·1 구현·2 시험·3 main 머지·4 cnvs 배포·5 사람 테스트·6 끝, `eta`는 `12-12`나 `12-12 아침`, `risk`는 막히거나 늦어질 위험이면 `true`). 페이지는 `next`의 첫 단계(`→` 앞)만 줄에 보이고 전문은 펼쳐서 보입니다. `risk: true` 이슈와 `state: risk` 일정은 ② 막힌 것으로도 올라갑니다. `eta` 날짜가 지났는데 끝이 아니면 주황 "지남"으로 보입니다.
+
+**글 길이 규칙**(세션이 쓰는 글. 화면은 한 칸 한 줄을 넘으면 말줄임으로 자릅니다)
+
+| 필드 | 길이 | 쓰는 법 |
+| --- | --- | --- |
+| 결정 `short` | 25자 안팎 | 무슨 일인지 명사구. 번호만 쓰지 않음 |
+| 결정 `title` | 40자 안팎(두 줄) | 사용자가 답할 질문 한 문장 |
+| 선택지 `title`·`mineText` | 30자·두 문장 | 추천안은 카드에 그대로 보임 |
+| `goal` | 40자 | 목표와 원칙 한 줄 |
+| `issues[].title` | 24자 | 무엇을 하는 일인지. 괄호 설명 빼기 |
+| `issues[].note` | 40자 | 지금 상태 한 줄. 커밋·해시·시험 건수는 꼭 필요할 때만 |
+| `issues[].next` | 첫 단계 25자 | `A → B → C`로 쓰면 A만 줄에 보임. A를 가장 가까운 다음 일로 |
+| `plan[].text`·`detail` | 20자·30자 | 일정 이름과 덧붙일 한 줄 |
+| `sessions[].note` | 40자 | 위 "세션 설명 쓰기" 2단계 |
 
 **완료 버튼이 깨우는 세션.** mod가 돌면 완료 버튼은 `submittedAt`만 쓰고 mod가 전합니다. mod가 멈췄을 때만 댓글을 남기고, 댓글은 페이지를 마지막으로 게시한 세션만 깨웁니다. 그래서 총괄 세션이 시작할 때 이 페이지를 `Artifact read`로 읽고 같은 내용을 `url`로 다시 게시해 감시를 겁니다(`icon`·`capabilities`는 넘기지 않음). 감시 세션이 없으면 사용자가 총괄 세션에 "통합 대기함 반영해"라고 하면 됩니다.
 
-**페이지 코드 고치기.** `unified-board.html`을 고쳐 같은 URL로 다시 게시합니다(글꼴 파일은 단독 대기함 3단계처럼 `files`로). 게시 전 `node --check`와 headless 브라우저 pageerror 0을 확인합니다. `capabilities`는 `db`(규칙: `items`·`projects`·`decisions`·`status`·`live` 모두 읽기 view, 쓰기 admin), `user`, `comments`, `desktop`이고, 넘길 때 그대로 다시 적습니다. 패널과 페이지는 같은 저장소를 보므로, 단계·필드를 바꾸면 `mod/decision-board/hooks/register.tsx`도 함께 고칩니다. 다시 게시한 세션이 감시를 가져가므로, 총괄 세션이 아닌 세션이 게시했으면 끝난 뒤 총괄 세션에 다시 게시해 감시를 걸어 달라고 알립니다.
+**페이지 코드 고치기.** `unified-board.html`을 고쳐 같은 URL로 다시 게시합니다(글꼴 파일은 단독 대기함 3단계처럼 `files`로). 게시 전 `node --check`와 headless 브라우저 pageerror 0을 확인하고, `designing-with-uupm-and-shadcn`의 "발행 전 캡처와 점검표"를 최소 2회 돕니다. 미리보기는 실제 데이터로 봅니다: `db_list`로 `items`·`projects`·`status`·`decisions`·`live`를 읽어 scratchpad에 `fixture.js`(`window.FIXTURE = {items: {<id>: 데이터}, ...}`)로 만들고 `sh preview/make-preview.sh unified-board.html <그 폴더>`로 `preview.html`을 만듭니다(가짜 저장소 `preview/mock.js`가 `FIXTURE`를 읽음, 실시간 표시는 지금 시각으로 바꿔 넣음). fixture에는 실제 데이터가 있으므로 저장소에 넣지 않습니다. `capabilities`는 `db`(규칙: `items`·`projects`·`decisions`·`status`·`live` 모두 읽기 view, 쓰기 admin), `user`, `comments`, `desktop`이고, 넘길 때 그대로 다시 적습니다. 패널과 페이지는 같은 저장소를 보므로, 단계·필드를 바꾸면 `mod/decision-board/hooks/register.tsx`도 함께 고칩니다. 다시 게시한 세션이 감시를 가져가므로, 총괄 세션이 아닌 세션이 게시했으면 끝난 뒤 총괄 세션에 다시 게시해 감시를 걸어 달라고 알립니다.
 
 ## 단독 대기함
 
