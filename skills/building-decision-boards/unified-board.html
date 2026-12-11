@@ -35,6 +35,7 @@
   --ok: 145 63% 28%;
   --ok-muted: 140 50% 93%;
   --info: 215 70% 40%;
+  --now: 221 83% 50%;
   --info-muted: 214 80% 95%;
   --radius: 10px;
   --sans: "Pretendard Variable", Pretendard, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
@@ -61,7 +62,7 @@
     --warn-muted: 35 45% 16%;
     --ok: 145 50% 58%;
     --ok-muted: 145 30% 15%;
-    --info: 213 90% 74%;
+    --info: 213 90% 74%; --now: 213 94% 64%;
     --info-muted: 215 35% 18%;
   }
 }
@@ -85,7 +86,7 @@
   --warn-muted: 35 45% 16%;
   --ok: 145 50% 58%;
   --ok-muted: 145 30% 15%;
-  --info: 213 90% 74%;
+  --info: 213 90% 74%; --now: 213 94% 64%;
   --info-muted: 215 35% 18%;
 }
 
@@ -111,12 +112,13 @@ a:hover { text-decoration-color: currentColor; }
 .top .live.off i { background: hsl(var(--warn)); }
 .top .sp { flex: 1; }
 .top .acts { display: flex; gap: 8px; flex-wrap: wrap; }
-.band { background: hsl(var(--band)); border-bottom: 1px solid hsl(var(--border)); }
+.lcol { display: flex; flex-direction: column; gap: 36px; min-width: 0; }
+.band { background: hsl(var(--band)); border: 1px solid hsl(var(--border)); border-radius: 12px; padding: 18px 22px 22px; display: flex; flex-direction: column; gap: 24px; }
+.band.nodec { gap: 14px; }
+@media (max-width: 600px) { .band { margin: 0 -16px; border-radius: 0; border-left: 0; border-right: 0; padding: 16px; } }
 .grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; padding-top: 24px; padding-bottom: 28px; }
 @media (min-width: 1000px) { .grid { grid-template-columns: minmax(0, 1fr) 340px; gap: 40px; } #sec-plan { position: sticky; top: 16px; align-self: start; } }
 @media (min-width: 1280px) { .grid { grid-template-columns: minmax(0, 1fr) 400px; } }
-.band .grid { grid-template-columns: minmax(0, 1fr); gap: 28px; }
-.band.nodec .grid { gap: 14px; }
 
 /* ---------- 절 머리 ---------- */
 .sh { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; min-height: 36px; margin: 0 0 12px; }
@@ -154,12 +156,14 @@ span.ik[data-href] { cursor: pointer; }
 
 /* ---------- ① 결정 카드 ---------- */
 .dcards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 12px; }
+@media (min-width: 1000px) { .dcards { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+#sec-dec .sh .r { margin-left: 4px; }
 .dc { display: flex; flex-direction: column; gap: 6px; padding: 16px 18px; text-align: left; width: 100%; background: hsl(var(--card)); border: 1px solid hsl(var(--border)); border-radius: var(--radius); transition: border-color var(--dur); }
 .dc:hover { border-color: hsl(var(--foreground) / .55); }
 .dc .meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 14px; color: hsl(var(--muted-foreground)); }
 .dc .meta .pj { font-weight: 650; }
 .dc .meta .sp { flex: 1; }
-.dc h3 { margin: 2px 0 0; font-size: 18px; line-height: 1.4; font-weight: 750; }
+.dc h3 { margin: 2px 0 0; font-size: 18px; line-height: 1.4; font-weight: 750; text-wrap: balance; }
 .dc .q { margin: 0; font-size: 15px; color: hsl(var(--muted-foreground)); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .dc .rec { width: 100%; margin-top: 6px; padding-top: 10px; border-top: 1px solid hsl(var(--border)); font-size: 15px; display: flex; gap: 8px; align-items: baseline; }
 .dc .rec b { flex: none; font-size: 13px; font-weight: 700; color: hsl(var(--ok)); }
@@ -175,13 +179,27 @@ span.ik[data-href] { cursor: pointer; }
 .decline b::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: hsl(var(--ok)); margin-right: 8px; vertical-align: 2px; }
 
 /* ---------- ② 지금 막고 있는 것 ---------- */
-.blk2 { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
-@media (min-width: 1000px) { .blk2 { grid-template-columns: minmax(0, 1fr) 400px; gap: 40px; } }
-.waits { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 10px; }
-.waits .w { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "wl wn" "wu wu"; gap: 8px 12px; align-items: start; align-content: start; padding: 12px 16px; background: hsl(var(--card)); border: 1px solid hsl(var(--border)); border-radius: var(--radius); }
-.waits .w.user { border-color: hsl(var(--alarm) / .55); }
+.blk2 { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.waits { list-style: none; margin: 0; padding: 0; background: hsl(var(--card)); border: 1px solid hsl(var(--border)); border-radius: var(--radius); overflow: hidden; display: grid; grid-template-columns: auto fit-content(380px) minmax(0, 1fr); }
+.waits .w { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; grid-template-areas: "wn wl wu"; gap: 6px 20px; align-items: center; padding: 8px 18px 8px 14px; min-height: 48px; }
+.waits .w.risk { box-shadow: inset 4px 0 0 hsl(var(--warn)); background: hsl(var(--warn) / .06); }
+.waits .w.risk .wn { font-size: 14px; font-weight: 750; color: hsl(var(--warn)); }
+.waits .w.risk .wl b { color: hsl(var(--warn)); }
+.waits .w .wd { font-size: 14px; color: hsl(var(--muted-foreground)); }
+.waits .wl { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.waits .wl b { display: inline; }
+.waits .w + .w { border-top: 1px solid hsl(var(--border)); }
+.waits .w.user { box-shadow: inset 4px 0 0 hsl(var(--alarm)); background: hsl(var(--alarm) / .05); }
+.waits .wn { text-align: right; }
+@media (max-width: 760px) {
+  .waits { display: block; }
+  .waits .w { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "wl wn" "wu wu"; padding: 10px 14px; }
+  .waits .wl { display: block; } .waits .wl b { display: block; }
+  .unit b + span { display: none; }
+  .w.user .unit b + span { display: inline; }
+}
 .wl { grid-area: wl; } .wn { grid-area: wn; } .wu { grid-area: wu; }
-.wl b { display: block; font-size: 17px; line-height: 1.35; }
+.wl b { display: block; font-size: 16px; line-height: 1.35; }
 .w.user .wl b { color: hsl(var(--alarm)); }
 .wk { font-size: 13px; color: hsl(var(--muted-foreground)); font-weight: 600; }
 .wn { font-size: 14px; color: hsl(var(--muted-foreground)); white-space: nowrap; }
@@ -210,12 +228,10 @@ a.unit:hover { background: hsl(var(--selected)); }
 .goal { margin: 0 0 12px; font-size: 16px; }
 .it { border-top: 2px solid hsl(var(--foreground)); }
 /* 묶음 한 줄: 공정 7칸 | 묶음 이름·이슈 칩·공통 다음 | 예상 */
-.ghd, .gr { display: grid; grid-template-columns: 448px minmax(0, 1fr) 110px; gap: 4px 28px; align-items: start; }
+.ghd, .gr { display: grid; grid-template-columns: 360px minmax(0, 1fr) 110px; gap: 4px 28px; align-items: start; }
 .ghd { align-items: end; }
-@media (min-width: 1500px) { .ghd, .gr { grid-template-columns: 560px minmax(0, 1fr) 110px; } }
 .gr .trk { margin-top: 4px; }
-.ghd .stg .s { display: none; }
-@media (max-width: 1499px) { .ghd .stg .f { display: none; } .ghd .stg .s { display: inline; } }
+.ghd .stg .f { display: none; }
 .ghd .stg em { font-style: normal; }
 .ghd { padding: 10px 4px 8px 28px; font-size: 14px; font-weight: 650; color: hsl(var(--muted-foreground)); border-bottom: 1px solid hsl(var(--border)); }
 .ghd .stg { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; text-align: center; }
@@ -233,7 +249,6 @@ details.grp > summary:hover, details.mrow > summary:hover { background: hsl(var(
 .gn b { font-weight: 800; }
 .grp.risky .gn::after { content: "위험 있음"; margin-left: 10px; font-size: 13px; font-weight: 700; color: hsl(var(--warn)); }
 .gm { display: flex; flex-wrap: wrap; gap: 6px; }
-.gm .one { font-size: 16px; font-weight: 600; }
 .chip { display: inline-flex; gap: 6px; align-items: baseline; max-width: 240px; padding: 2px 10px; border-radius: 999px; border: 1px solid hsl(var(--border)); background: hsl(var(--card)); font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .chip b { font-variant-numeric: tabular-nums; }
 .chip.r { border-color: hsl(var(--warn)); }
@@ -256,14 +271,14 @@ details.mrow > summary::before { left: 12px; top: 18px; }
 .trk { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; align-items: center; }
 .trk i { height: 10px; border-radius: 3px; background: hsl(var(--track)); }
 .trk i.ok { background: hsl(var(--ok)); }
-.trk i.cur { height: 22px; border-radius: 5px; background: hsl(var(--foreground)); box-shadow: 0 0 0 2px hsl(var(--background)), 0 0 0 4px hsl(var(--foreground) / .25); }
+.trk i.cur { height: 22px; border-radius: 5px; background: hsl(var(--now)); box-shadow: 0 0 0 2px hsl(var(--background)), 0 0 0 4px hsl(var(--now) / .3); }
 .trk.risk i.cur { background: hsl(var(--warn)); box-shadow: 0 0 0 2px hsl(var(--background)), 0 0 0 4px hsl(var(--warn) / .35); }
 .trk.end i { background: hsl(var(--ok)); height: 14px; }
 .rmore { padding: 2px 16px 14px 30px; display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 4px 12px; font-size: 15px; }
 .rmore dt { color: hsl(var(--muted-foreground)); font-weight: 650; font-size: 14px; padding-top: 1px; }
 .rmore dd { margin: 0; }
 .noprog { margin: 20px 0 0; font-size: 14px; color: hsl(var(--muted-foreground)); }
-@media (max-width: 1280px) { .ghd, .gr { grid-template-columns: 336px minmax(0, 1fr) 96px; } .ghd .stg span { font-size: 12.5px; } }
+@media (max-width: 1280px) { .ghd, .gr { grid-template-columns: 300px minmax(0, 1fr) 96px; } .ghd .stg span { font-size: 13px; } }
 @media (max-width: 760px) {
   .ghd { display: none; }
   .gr { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "gt eta" "trk trk"; gap: 10px 12px; }
@@ -272,6 +287,7 @@ details.mrow > summary::before { left: 12px; top: 18px; }
   .mr .nm { grid-area: nm; white-space: normal; } .mr .nx { grid-area: nx; white-space: normal; } .mr .eta { grid-area: eta; }
   .members { margin-left: 8px; }
   .chip b + .ct { display: none; }
+  .gm.solo .chip b + .ct { display: inline; }
   .ph .lnk { margin-left: 0; width: 100%; }
 }
 
@@ -282,14 +298,14 @@ details.mrow > summary::before { left: 12px; top: 18px; }
 .tl .dt { font-size: 15px; font-weight: 750; font-variant-numeric: tabular-nums; white-space: nowrap; text-align: right; padding-right: 2px; }
 .tl .mk { position: relative; }
 .tl .mk::after { content: ""; position: absolute; left: 5px; top: 7px; width: 10px; height: 10px; border-radius: 50%; border: 2px solid hsl(var(--muted-foreground)); background: hsl(var(--background)); }
-.tl li.now .mk::after { background: hsl(var(--foreground)); border-color: hsl(var(--foreground)); width: 14px; height: 14px; left: 3px; top: 5px; }
+.tl li.now .mk::after { background: hsl(var(--now)); border-color: hsl(var(--now)); width: 14px; height: 14px; left: 3px; top: 5px; }
 .tl li.risk .mk::after { background: hsl(var(--warn)); border-color: hsl(var(--warn)); }
 .tl li.done .mk::after { background: hsl(var(--border)); border-color: hsl(var(--border)); }
 .tl .tx { font-size: 15px; line-height: 1.45; }
 .tl li.done .tx, .tl li.done .dt { color: hsl(var(--muted-foreground)); }
 .tl li.now .tx { font-weight: 700; }
 .tl .tg { font-size: 12.5px; font-weight: 700; margin-right: 6px; }
-.tl li.now .tg { color: hsl(var(--foreground)); }
+.tl li.now .tg { color: hsl(var(--now)); }
 .tl li.risk .tg { color: hsl(var(--warn)); }
 .tl .dd { display: block; font-size: 13.5px; color: hsl(var(--muted-foreground)); font-weight: 400; }
 .tl .dl { font-size: 13px; color: hsl(var(--muted-foreground)); font-weight: 600; white-space: nowrap; margin-left: 6px; }
@@ -414,14 +430,14 @@ details.mrow > summary::before { left: 12px; top: 18px; }
 
 <div class="app" id="app">
   <header class="top"><div class="wrap" id="top"><h1>통합 결정 대기함</h1><span class="live">불러오는 중…</span></div></header>
-  <section class="band" id="band" aria-label="내가 결정할 것과 지금 막고 있는 것">
-    <div class="wrap grid">
-      <div id="sec-dec"></div>
-      <div id="sec-blk"></div>
-    </div>
-  </section>
   <div class="wrap grid">
-    <section id="sec-iss" aria-label="이슈 진행"></section>
+    <div class="lcol">
+      <section class="band" id="band" aria-label="내가 결정할 것과 지금 막고 있는 것">
+        <div id="sec-dec"></div>
+        <div id="sec-blk"></div>
+      </section>
+      <section id="sec-iss" aria-label="이슈 진행"></section>
+    </div>
     <aside id="sec-plan" aria-label="일정"></aside>
   </div>
   <section class="more5" aria-label="세션 상태">
@@ -816,15 +832,13 @@ details.mrow > summary::before { left: 12px; top: 18px; }
         add(x.waitsOn.trim(), WAIT_KINDS[x.waitKind] ? x.waitKind : 'queue', { key: x.key || '', url: x.url || '', title: x.title, short: shortKey(x) }, x.waitSince);
       });
     });
-    var waitN = countPhase('wait');
-    if (waitN) add('내 결정', 'user', null, '');
     allRows().forEach(function (r) {
       if (r.role === 'coordinator' || stageOf(r) !== 'ask' || openItemsFor(r).length) return;
       var k = issueKey(r.title);
       add('내 답(세션이 물음)', 'user', { key: k, url: k ? issueUrl(k) : '', title: r.note || r.title, short: k ? k.replace(/^.*-/, '') : '' }, r.lastActivityAt);
     });
     ITEMS.forEach(function (it) { if (phase(it.id) === 'failed') add('전달 실패(다시 보내기)', 'user', { key: issueKeyOf(it.issue), url: '', title: it.short, short: '' }, ''); });
-    var out = order.map(function (l) { var w = g[l]; w.units = w.units.filter(Boolean); w.n = l === '내 결정' ? waitN : w.units.length; return w; });
+    var out = order.map(function (l) { var w = g[l]; w.units = w.units.filter(Boolean); w.n = w.units.length; return w; });
     return out.sort(function (a, b) { return (a.kind === 'user' ? 0 : 1) - (b.kind === 'user' ? 0 : 1) || b.n - a.n; });
   }
   function since(iso) {
@@ -857,25 +871,21 @@ details.mrow > summary::before { left: 12px; top: 18px; }
   function renderBlocked() {
     if (!statusLoaded) return '<div class="sh"><h2>지금 막고 있는 것</h2></div><div class="empty">불러오는 중…</div>';
     var ws = waits(), rs = risks(), held = 0;
-    ws.forEach(function (w) { if (w.label !== '내 결정') held += w.n; });
+    ws.forEach(function (w) { held += w.n; });
     var recorded = progKeys().some(function (k) { return issueList(k).some(function (x) { return x.hasOwnProperty('waitsOn'); }); });
-    var html = '<div class="sh"><h2>' + (ws.length || !recorded ? '지금 막고 있는 것' : '기다리는 일이 없습니다') + '</h2>' +
-      (ws.length ? '<span class="sub">' + (held ? '일 ' + held + '건이 ' + ws.filter(function (w) { return w.label !== '내 결정'; }).length + '가지를 기다립니다' : '') + '</span>' : '') + '</div>';
+    var html = '<div class="sh"><h2>' + (ws.length || rs.length || !recorded ? '지금 막고 있는 것' : '기다리는 일이 없습니다') + '</h2>' +
+      (ws.length || rs.length ? '<span class="sub">' + [ws.length ? '기다림 ' + ws.length + '가지 · ' + held + '건' : '', rs.length ? '위험 ' + rs.length : ''].filter(Boolean).join(' · ') + '</span>' : '') + '</div>';
     html += '<div class="blk2">';
-    if (ws.length) {
-      html += '<ul class="waits">' + ws.map(function (w) {
-        var go = w.label === '내 결정' ? ' data-go="' + esc((ITEMS.filter(function (it) { return phase(it.id) === 'wait'; })[0] || {}).id ? 'd' + ITEMS.filter(function (it) { return phase(it.id) === 'wait'; })[0].id : '') + '"' : '';
+    if (!ws.length) html += '<p class="calm">' + (recorded ? '모든 일이 진행 중이고 무엇을 기다리는 일은 없습니다.' : '아직 기록이 없습니다. 이슈마다 무엇을 기다리는지(시험 차례, 배포, 사람 답)가 적히면 여기에 묶여 보입니다.') + '</p>';
+    if (ws.length || rs.length) {
+      html += '<ul class="waits">' + rs.map(function (x) {
+        return '<li class="w risk"><div class="wl"><b>' + lk(x.title) + '</b>' + (x.where ? '<span class="wk">' + esc(x.where) + '</span>' : '') + '</div>' +
+          '<div class="wn">위험</div><div class="wu">' + (x.desc ? '<span class="wd">' + lk(x.desc) + '</span>' : '') + '</div></li>';
+      }).join('') + ws.map(function (w) {
         return '<li class="w ' + w.kind + '"><div class="wl"><b>' + esc(w.label) + '</b><span class="wk">' + esc(WAIT_KINDS[w.kind] || '') + (w.since ? ' · ' + esc(since(w.since)) : '') + '</span></div>' +
           '<div class="wn"><b>' + w.n + '</b>건</div>' +
-          '<div class="wu">' + (w.label === '내 결정' ? '<button class="btn sm primary"' + go + '>결정 ' + w.n + '건 고르기</button>' : w.units.map(unitHtml).join('')) + '</div></li>';
+          '<div class="wu">' + w.units.map(unitHtml).join('') + '</div></li>';
       }).join('') + '</ul>';
-    } else {
-      html += '<p class="calm">' + (recorded ? '모든 일이 진행 중이고 무엇을 기다리는 일은 없습니다.' : '아직 기록이 없습니다. 이슈마다 무엇을 기다리는지(시험 차례, 배포, 사람 답)가 적히면 여기에 묶여 보입니다.') + '</p>';
-    }
-    if (rs.length) {
-      html += '<div class="risks"><h3>위험 <span class="n-warn">' + rs.length + '</span></h3><ul class="blk">' + rs.map(function (x) {
-        return '<li><span class="dot" aria-hidden="true"></span><span class="t">' + lk(x.title) + '</span>' + (x.desc ? '<span class="d" title="' + esc(x.desc) + '">' + lk(x.desc) + '</span>' : '') + (x.where ? '<span class="w">' + esc(x.where) + '</span>' : '') + '</li>';
-      }).join('') + '</ul></div>';
     }
     return html + '</div>';
   }
@@ -955,8 +965,7 @@ details.mrow > summary::before { left: 12px; top: 18px; }
       html += '<details class="grp' + (risk ? ' risky' : '') + '" data-rk="' + esc(rk) + '"' + (openRows[rk] ? ' open' : '') + '><summary><span class="gr">' +
         track(g.step, risk) +
         '<span class="gt"><span class="gn">' + esc(title) + ' <b>' + g.list.length + '건</b></span>' +
-        '<span class="gm">' + (one ? '<span class="one">' + (isStr(x0.key) ? '<span class="k">' + esc(x0.key) + '</span>' : '') + esc(x0.title) + '</span>'
-          : g.list.map(function (x) { return '<span class="chip' + (x.risk ? ' r' : '') + '" title="' + esc((x.key ? x.key + ' ' : '') + x.title) + '">' + (shortKey(x) ? '<b>' + esc(shortKey(x)) + '</b>' : '') + '<span class="ct">' + esc(x.title) + '</span></span>'; }).join('')) + '</span>' +
+        '<span class="gm' + (one ? ' solo' : '') + '">' + (g.list.map(function (x) { return '<span class="chip' + (x.risk ? ' r' : '') + '" title="' + esc((x.key ? x.key + ' ' : '') + x.title) + '">' + (shortKey(x) ? '<b>' + esc(shortKey(x)) + '</b>' : '') + '<span class="ct">' + esc(x.title) + '</span></span>'; }).join('')) + '</span>' +
         (sameNext && !one ? '<span class="gx"><b>다음</b>모두 ' + esc(sameNext) + '</span>' : '') + '</span>' +
         '<span class="eta">' + esc(etaText(g.list)) + '</span></span></summary>' +
         '<div class="members">' + g.list.map(function (x) { return memberRow(key, x); }).join('') + '</div></details>';
