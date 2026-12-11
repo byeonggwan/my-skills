@@ -245,6 +245,12 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .
 .lane .co { flex: 1 1 420px; min-width: 0; font-size: 14px; color: hsl(var(--muted-foreground)); display: flex; gap: 6px; align-items: baseline; }
 .lane .co .tx { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .lane .ln { display: flex; flex-wrap: wrap; gap: 2px 12px; font-size: 14px; }
+.lane .pl { flex: 1 1 100%; display: flex; flex-wrap: wrap; gap: 4px 8px; font-size: 14px; margin-top: 2px; }
+.lane .pl .ms { display: inline-flex; gap: 6px; align-items: baseline; padding: 2px 8px; border-radius: 999px; border: 1px solid hsl(var(--border)); background: hsl(var(--card)); }
+.lane .pl .ms b { font-weight: 700; font-variant-numeric: tabular-nums; }
+.lane .pl .ms.done { color: hsl(var(--muted-foreground)); text-decoration: line-through; }
+.lane .pl .ms.now { border-color: hsl(var(--primary)); }
+.lane .pl .ms.risk { border-color: hsl(var(--warning)); }
 .fresh { font-size: 13px; color: hsl(var(--muted-foreground)); white-space: nowrap; }
 .fresh.old { color: hsl(var(--warning)); font-weight: 600; }
 .cell { min-width: 0; padding: 4px 0 12px; border-bottom: 1px solid hsl(var(--border)); }
@@ -309,7 +315,7 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .
   //   items/<id>      총괄 세션이나 이슈 세션이 올리는 결정 항목(올린 뒤 고치지 않음). session = 받을 이슈 세션 id, owner = 총괄 세션 이름
   //   projects/<key>  프로젝트 이름·순서·페이지 링크, prefix(이슈 키 접두어)·paths(작업 폴더)로 세션 소속을 정한다
   //   decisions/<id>  사용자 선택(choice·note·savedAt). 완료 버튼이 submittedAt을, 전달한 쪽이 routedAt·routedTo를 덧붙인다
-  //   status/<key>    총괄 세션이 쓰는 사람 말(sessions[{id,title,role,waitsFor,note}])·recentDone·artifacts. 상태(state)는 없다
+  //   status/<key>    총괄 세션이 쓰는 사람 말(sessions[{id,title,role,waitsFor,note}])·recentDone·artifacts·plan[{date,text,state(done|now|risk|next),detail}]. 상태(state)는 없다
   //   live/sessions   전달 프로그램(mod)이 1분마다 쓰는 앱 세션 목록(상태·작업 폴더). 칸반의 세션 행은 이것이 기준이다
   //   live/router     전달 프로그램의 심장 박동(beatAt). 3분 안이면 완료 버튼이 그 프로그램으로 전달된다
   var BOARD = { title: '통합 결정 대기함', reply: '통합 대기함 반영해' };
@@ -650,6 +656,13 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .
       if (links.length || arts.length) {
         html += '<span class="ln">' + links.map(function (l) { return '<a href="' + esc(l.url) + '" target="_blank" rel="noopener">' + esc(l.label) + '</a>'; }).join('') +
           (arts.length ? '<button class="morebtn" data-go="art-' + esc(key) + '">산출물 ' + arts.length + '건</button>' : '') + '</span>';
+      }
+      var plan = (d && Array.isArray(d.plan)) ? d.plan.filter(function (m) { return m && isStr(m.text); }) : [];
+      if (plan.length) {
+        html += '<span class="pl" aria-label="일정">' + plan.map(function (m) {
+          var cls = m.state === 'done' || m.state === 'now' || m.state === 'risk' ? ' ' + m.state : '';
+          return '<span class="ms' + cls + '"' + (isStr(m.detail) ? ' title="' + esc(m.detail) + '"' : '') + '>' + (isStr(m.date) ? '<b>' + esc(m.date) + '</b>' : '') + esc(m.text) + '</span>';
+        }).join('') + '</span>';
       }
       html += '</div>';
       if (!d && !rows.length) { html += '<div class="cell" style="grid-column:1/-1"><p class="hint">이 프로젝트에 열린 세션이 없습니다.</p></div>'; return; }
