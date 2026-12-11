@@ -102,7 +102,7 @@ a:hover { text-decoration-color: currentColor; }
 .nb { white-space: nowrap; }
 
 /* ---------- 틀 ---------- */
-.wrap { max-width: 1320px; margin: 0 auto; padding: 0 max(24px, 3vw); }
+.wrap { max-width: 1680px; margin: 0 auto; padding: 0 max(24px, 3vw); }
 .top { border-bottom: 1px solid hsl(var(--border)); }
 .top .wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding-top: 14px; padding-bottom: 14px; }
 .top h1 { margin: 0; font-size: 20px; font-weight: 750; letter-spacing: -0.01em; }
@@ -114,7 +114,9 @@ a:hover { text-decoration-color: currentColor; }
 .band { background: hsl(var(--band)); border-bottom: 1px solid hsl(var(--border)); }
 .grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; padding-top: 24px; padding-bottom: 28px; }
 @media (min-width: 1000px) { .grid { grid-template-columns: minmax(0, 1fr) 340px; gap: 40px; } #sec-plan { position: sticky; top: 16px; align-self: start; } }
-@media (min-width: 1280px) { .grid { grid-template-columns: minmax(0, 1fr) 380px; } }
+@media (min-width: 1280px) { .grid { grid-template-columns: minmax(0, 1fr) 400px; } }
+.band .grid { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+.band.nodec .grid { gap: 14px; }
 
 /* ---------- 절 머리 ---------- */
 .sh { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; min-height: 36px; margin: 0 0 12px; }
@@ -167,11 +169,33 @@ span.ik[data-href] { cursor: pointer; }
 .dc .gobox { margin-top: auto; padding-top: 12px; }
 .dc.bad h3 { color: hsl(var(--alarm)); }
 
-/* ---------- ② 막힌 것 ---------- */
+/* ---------- ① 결정 0건 한 줄 ---------- */
+.decline { margin: 0; display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; font-size: 15px; color: hsl(var(--muted-foreground)); }
+.decline b { color: hsl(var(--foreground)); font-size: 16px; }
+.decline b::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: hsl(var(--ok)); margin-right: 8px; vertical-align: 2px; }
+
+/* ---------- ② 지금 막고 있는 것 ---------- */
+.blk2 { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
+@media (min-width: 1000px) { .blk2 { grid-template-columns: minmax(0, 1fr) 400px; gap: 40px; } }
+.waits { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 10px; }
+.waits .w { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "wl wn" "wu wu"; gap: 8px 12px; align-items: start; align-content: start; padding: 12px 16px; background: hsl(var(--card)); border: 1px solid hsl(var(--border)); border-radius: var(--radius); }
+.waits .w.user { border-color: hsl(var(--alarm) / .55); }
+.wl { grid-area: wl; } .wn { grid-area: wn; } .wu { grid-area: wu; }
+.wl b { display: block; font-size: 17px; line-height: 1.35; }
+.w.user .wl b { color: hsl(var(--alarm)); }
+.wk { font-size: 13px; color: hsl(var(--muted-foreground)); font-weight: 600; }
+.wn { font-size: 14px; color: hsl(var(--muted-foreground)); white-space: nowrap; }
+.wn b { font-size: 24px; line-height: 1; font-weight: 800; color: hsl(var(--foreground)); font-variant-numeric: tabular-nums; margin-right: 2px; }
+.w.user .wn b { color: hsl(var(--alarm)); }
+.wu { display: flex; flex-wrap: wrap; gap: 6px; }
+.unit { display: inline-flex; align-items: baseline; gap: 6px; max-width: 100%; padding: 4px 10px; border-radius: 6px; background: hsl(var(--muted)); font-size: 14px; text-decoration: none; color: inherit; }
+.unit b { flex: none; font-variant-numeric: tabular-nums; }
+.unit span { color: hsl(var(--muted-foreground)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+a.unit:hover { background: hsl(var(--selected)); }
+.risks h3 { margin: 0 0 8px; font-size: 16px; font-weight: 750; }
 .blk { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
 .blk li { display: grid; grid-template-columns: 10px minmax(0, 1fr); gap: 4px 10px; padding: 12px 14px; background: hsl(var(--card)); border: 1px solid hsl(var(--border)); border-radius: var(--radius); }
 .blk .dot { width: 10px; height: 10px; border-radius: 50%; margin-top: 7px; background: hsl(var(--warn)); }
-.blk li.ask .dot { background: hsl(var(--alarm)); }
 .blk .t { font-weight: 700; font-size: 16px; line-height: 1.45; }
 .blk .d { grid-column: 2; font-size: 14px; color: hsl(var(--muted-foreground)); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .blk .w { grid-column: 2; font-size: 13px; font-weight: 650; color: hsl(var(--muted-foreground)); }
@@ -184,50 +208,70 @@ span.ik[data-href] { cursor: pointer; }
 .ph .fresh.old { color: hsl(var(--warn)); font-weight: 650; }
 .ph .lnk { margin-left: auto; display: flex; flex-wrap: wrap; gap: 2px 14px; font-size: 14px; }
 .goal { margin: 0 0 12px; font-size: 16px; }
-.tally { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 12px; font-size: 14px; color: hsl(var(--muted-foreground)); }
-.tally b { color: hsl(var(--foreground)); font-variant-numeric: tabular-nums; }
-.tally span + span::before { content: ""; display: inline-block; width: 1px; height: 12px; background: hsl(var(--border)); margin: 0 8px 0 2px; vertical-align: -1px; }
 .it { border-top: 2px solid hsl(var(--foreground)); }
-/* 넓은 화면 한 줄: (일 / 다음) | 공정 7칸 | 예상 */
-.ir, .ihd { display: grid; grid-template-columns: minmax(0, 1fr) 280px 96px; gap: 4px 20px; align-items: center; }
-.ir { grid-template-areas: "nm trk eta" "nx trk eta"; }
-.ihd { padding: 8px 4px 8px 28px; font-size: 13px; font-weight: 650; color: hsl(var(--muted-foreground)); border-bottom: 1px solid hsl(var(--border)); }
-.ihd .stg { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; text-align: center; }
-.ihd .stg span { white-space: nowrap; }
-.ihd .eta { text-align: right; }
-details.row { border-bottom: 1px solid hsl(var(--border)); }
-details.row > summary { list-style: none; cursor: pointer; padding: 12px 4px 12px 28px; position: relative; }
-details.row > summary::-webkit-details-marker { display: none; }
-details.row > summary::before { content: ""; position: absolute; left: 8px; top: 19px; width: 7px; height: 7px; border-right: 2px solid hsl(var(--muted-foreground)); border-bottom: 2px solid hsl(var(--muted-foreground)); transform: rotate(-45deg); transition: transform var(--dur); }
-details.row[open] > summary::before { transform: rotate(45deg); }
-details.row > summary:hover { background: hsl(var(--muted) / .6); }
-.ir .nm { grid-area: nm; font-size: 16px; font-weight: 650; line-height: 1.4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.ir .nm .k { font-weight: 700; }
-.ir .nm .flag { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: hsl(var(--warn)); margin-right: 8px; vertical-align: 2px; }
-.ir .nx { grid-area: nx; font-size: 14px; color: hsl(var(--muted-foreground)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.ir .nx b { font-weight: 650; margin-right: 6px; }
-.ir .eta { grid-area: eta; text-align: right; font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.ir .eta.late { color: hsl(var(--warn)); }
-.trk { grid-area: trk; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; align-items: center; }
-.trk i { height: 10px; background: hsl(var(--track)); }
-.trk i:first-child { border-radius: 5px 0 0 5px; }
-.trk i:nth-child(7) { border-radius: 0 5px 5px 0; }
-.trk i.ok { background: hsl(var(--foreground) / .78); }
-.trk i.cur { height: 18px; border-radius: 4px; background: hsl(var(--foreground)); }
-.trk.risk i.cur { background: hsl(var(--warn)); }
-.trk.end i { background: hsl(var(--ok)); }
-.trk .lb { display: none; }
-.rmore { padding: 2px 16px 14px 28px; display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 4px 12px; font-size: 15px; }
+/* 묶음 한 줄: 공정 7칸 | 묶음 이름·이슈 칩·공통 다음 | 예상 */
+.ghd, .gr { display: grid; grid-template-columns: 448px minmax(0, 1fr) 110px; gap: 4px 28px; align-items: start; }
+.ghd { align-items: end; }
+@media (min-width: 1500px) { .ghd, .gr { grid-template-columns: 560px minmax(0, 1fr) 110px; } }
+.gr .trk { margin-top: 4px; }
+.ghd .stg .s { display: none; }
+@media (max-width: 1499px) { .ghd .stg .f { display: none; } .ghd .stg .s { display: inline; } }
+.ghd .stg em { font-style: normal; }
+.ghd { padding: 10px 4px 8px 28px; font-size: 14px; font-weight: 650; color: hsl(var(--muted-foreground)); border-bottom: 1px solid hsl(var(--border)); }
+.ghd .stg { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; text-align: center; }
+.ghd .stg span { white-space: nowrap; }
+.ghd .eta, .gr .eta { text-align: right; }
+details.grp { border-bottom: 1px solid hsl(var(--border)); }
+details.grp > summary, details.mrow > summary { list-style: none; cursor: pointer; position: relative; }
+details.grp > summary::-webkit-details-marker, details.mrow > summary::-webkit-details-marker { display: none; }
+details.grp > summary { padding: 16px 4px 16px 28px; }
+details.grp > summary::before, details.mrow > summary::before { content: ""; position: absolute; left: 8px; top: 25px; width: 7px; height: 7px; border-right: 2px solid hsl(var(--muted-foreground)); border-bottom: 2px solid hsl(var(--muted-foreground)); transform: rotate(-45deg); transition: transform var(--dur); }
+details.grp[open] > summary::before, details.mrow[open] > summary::before { transform: rotate(45deg); }
+details.grp > summary:hover, details.mrow > summary:hover { background: hsl(var(--muted) / .6); }
+.gt { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.gn { font-size: 18px; font-weight: 750; line-height: 1.3; }
+.gn b { font-weight: 800; }
+.grp.risky .gn::after { content: "위험 있음"; margin-left: 10px; font-size: 13px; font-weight: 700; color: hsl(var(--warn)); }
+.gm { display: flex; flex-wrap: wrap; gap: 6px; }
+.gm .one { font-size: 16px; font-weight: 600; }
+.chip { display: inline-flex; gap: 6px; align-items: baseline; max-width: 240px; padding: 2px 10px; border-radius: 999px; border: 1px solid hsl(var(--border)); background: hsl(var(--card)); font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.chip b { font-variant-numeric: tabular-nums; }
+.chip.r { border-color: hsl(var(--warn)); }
+.gx { font-size: 14px; color: hsl(var(--muted-foreground)); }
+.gx b { color: hsl(var(--foreground)); font-weight: 650; margin-right: 6px; }
+.gr .eta { font-size: 16px; font-weight: 750; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.members { margin: 0 0 12px 28px; border-left: 2px solid hsl(var(--border)); }
+details.mrow > summary { padding: 10px 4px 10px 30px; }
+details.mrow > summary::before { left: 12px; top: 18px; }
+.mr { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 110px; gap: 4px 20px; align-items: baseline; }
+.mr .nm { font-size: 16px; font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mr .nm .k { font-weight: 700; }
+.mr .nm .flag { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: hsl(var(--warn)); margin-right: 8px; vertical-align: 2px; }
+.mr .nx { font-size: 15px; color: hsl(var(--muted-foreground)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mr .nx b { color: hsl(var(--foreground)); font-weight: 650; margin-right: 6px; }
+.mr .nx .wt { font-weight: 650; color: hsl(var(--foreground)); margin-right: 10px; }
+.mr .eta { text-align: right; font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.mr .eta.late { color: hsl(var(--warn)); }
+/* 공정 막대: 끝난 칸 초록, 지금 칸 검정(굵게), 남은 칸 옅은 회색 */
+.trk { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; align-items: center; }
+.trk i { height: 10px; border-radius: 3px; background: hsl(var(--track)); }
+.trk i.ok { background: hsl(var(--ok)); }
+.trk i.cur { height: 22px; border-radius: 5px; background: hsl(var(--foreground)); box-shadow: 0 0 0 2px hsl(var(--background)), 0 0 0 4px hsl(var(--foreground) / .25); }
+.trk.risk i.cur { background: hsl(var(--warn)); box-shadow: 0 0 0 2px hsl(var(--background)), 0 0 0 4px hsl(var(--warn) / .35); }
+.trk.end i { background: hsl(var(--ok)); height: 14px; }
+.rmore { padding: 2px 16px 14px 30px; display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 4px 12px; font-size: 15px; }
 .rmore dt { color: hsl(var(--muted-foreground)); font-weight: 650; font-size: 14px; padding-top: 1px; }
 .rmore dd { margin: 0; }
 .noprog { margin: 20px 0 0; font-size: 14px; color: hsl(var(--muted-foreground)); }
-/* 좁으면: 일 + 예상 / 공정 막대(현재 단계 이름) / 다음 */
+@media (max-width: 1280px) { .ghd, .gr { grid-template-columns: 336px minmax(0, 1fr) 96px; } .ghd .stg span { font-size: 12.5px; } }
 @media (max-width: 760px) {
-  .ihd { display: none; }
-  .ir { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "nm eta" "trk trk" "nx nx"; gap: 6px 12px; }
-  .ir .nm { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
-  .ir .trk { grid-template-columns: repeat(7, minmax(0, 1fr)) auto; }
-  .ir .trk .lb { display: block; padding-left: 8px; font-size: 13px; font-weight: 700; white-space: nowrap; }
+  .ghd { display: none; }
+  .gr { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "gt eta" "trk trk"; gap: 10px 12px; }
+  .gr .trk { grid-area: trk; } .gr .gt { grid-area: gt; } .gr .eta { grid-area: eta; align-self: start; }
+  .mr { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "nm eta" "nx nx"; }
+  .mr .nm { grid-area: nm; white-space: normal; } .mr .nx { grid-area: nx; white-space: normal; } .mr .eta { grid-area: eta; }
+  .members { margin-left: 8px; }
+  .chip b + .ct { display: none; }
   .ph .lnk { margin-left: 0; width: 100%; }
 }
 
@@ -370,7 +414,7 @@ details.row > summary:hover { background: hsl(var(--muted) / .6); }
 
 <div class="app" id="app">
   <header class="top"><div class="wrap" id="top"><h1>통합 결정 대기함</h1><span class="live">불러오는 중…</span></div></header>
-  <section class="band" aria-label="내가 결정할 것과 막힌 것">
+  <section class="band" id="band" aria-label="내가 결정할 것과 지금 막고 있는 것">
     <div class="wrap grid">
       <div id="sec-dec"></div>
       <div id="sec-blk"></div>
@@ -736,7 +780,7 @@ details.row > summary:hover { background: hsl(var(--muted) / .6); }
     var head = '<div class="sh"><h2>' + (!itemsLoaded ? '결정' : waitN ? '결정 <span class="n-alarm">' + waitN + '건</span>이 답을 기다립니다' : ITEMS.length ? '고를 결정은 다 골랐습니다' : '기다리는 결정이 없습니다') + '</h2>' +
       '<span class="r">' + (pending ? '<button class="btn primary sm" data-go="summary">' + ICON.send + '보낼 내용 확인 (' + pending + ')</button>' : (ITEMS.length ? '<button class="linkbtn" data-go="summary">보낼 내용 확인</button>' : '')) + '</span></div>';
     if (!itemsLoaded) return head + '<div class="empty">' + (dbState === 'off' ? '저장소에 연결되지 않았습니다' : '불러오는 중…') + '</div>';
-    if (!ITEMS.length && !BAD.length) return head + '<p class="calm">세션이 묻는 것이 생기면 여기에 올라옵니다.</p>';
+    if (!ITEMS.length && !BAD.length) return '<p class="decline"><b>고를 결정 없음</b><span>새 결정이 오면 이 자리에 카드로 올라옵니다</span></p>';
     var html = head + '<div class="dcards">';
     ITEMS.forEach(function (it) {
       var p = phase(it.id), rec = it.options.filter(function (o) { return o.mine; })[0];
@@ -754,45 +798,93 @@ details.row > summary:hover { background: hsl(var(--muted) / .6); }
   }
   function issueKeyOf(s) { var m = /\b[A-Z][A-Z0-9]*-\d+\b/.exec(s || ''); return m ? m[0] : (s || ''); }
 
-  // ---------- ② 막힌 것·위험 ----------
-  function blockers() {
+  // ---------- ② 지금 막고 있는 것: 무엇을 기다리는지(waitsOn)별 묶음 + 위험 ----------
+  var WAIT_KINDS = { user: '내 차례', person: '사람 답', queue: '차례 대기', schedule: '시각 대기' };
+  function issueList(k) { var d = STATUS[k]; return d && Array.isArray(d.issues) ? d.issues.filter(function (x) { return x && isStr(x.title); }) : []; }
+  function shortKey(x) { var m = /-(\d+)$/.exec(x.key || ''); return m ? m[1] : ''; }
+  function waits() {
+    var g = {}, order = [];
+    function add(label, kind, unit, since) {
+      if (!g[label]) { g[label] = { label: label, kind: kind, units: [], since: '' }; order.push(label); }
+      var w = g[label]; w.units.push(unit);
+      if (kind === 'user') w.kind = 'user';
+      if (isStr(since) && (!w.since || since < w.since)) w.since = since;
+    }
+    progKeys().forEach(function (k) {
+      issueList(k).forEach(function (x) {
+        if (!isStr(x.waitsOn)) return;
+        add(x.waitsOn.trim(), WAIT_KINDS[x.waitKind] ? x.waitKind : 'queue', { key: x.key || '', url: x.url || '', title: x.title, short: shortKey(x) }, x.waitSince);
+      });
+    });
+    var waitN = countPhase('wait');
+    if (waitN) add('내 결정', 'user', null, '');
+    allRows().forEach(function (r) {
+      if (r.role === 'coordinator' || stageOf(r) !== 'ask' || openItemsFor(r).length) return;
+      var k = issueKey(r.title);
+      add('내 답(세션이 물음)', 'user', { key: k, url: k ? issueUrl(k) : '', title: r.note || r.title, short: k ? k.replace(/^.*-/, '') : '' }, r.lastActivityAt);
+    });
+    ITEMS.forEach(function (it) { if (phase(it.id) === 'failed') add('전달 실패(다시 보내기)', 'user', { key: issueKeyOf(it.issue), url: '', title: it.short, short: '' }, ''); });
+    var out = order.map(function (l) { var w = g[l]; w.units = w.units.filter(Boolean); w.n = l === '내 결정' ? waitN : w.units.length; return w; });
+    return out.sort(function (a, b) { return (a.kind === 'user' ? 0 : 1) - (b.kind === 'user' ? 0 : 1) || b.n - a.n; });
+  }
+  function since(iso) {
+    var t = Date.parse(iso); if (isNaN(t)) return '';
+    var m = Math.floor((Date.now() - t) / 60000); if (m < 1) return '방금부터';
+    return m < 60 ? m + '분째' : m < 1440 ? Math.floor(m / 60) + '시간째' : Math.floor(m / 1440) + '일째';
+  }
+  function risks() {
     var out = [];
     progKeys().forEach(function (k) {
       var d = STATUS[k], risky = [];
-      (Array.isArray(d.issues) ? d.issues : []).forEach(function (x) {
-        if (!x || !x.risk || !isStr(x.title)) return;
-        risky.push(x.title);
-        out.push({ kind: 'risk', title: (isStr(x.key) ? x.key + ' ' : '') + x.title, desc: isStr(x.note) ? x.note : '', where: projName(k) + (isStr(x.eta) ? ' · 예상 ' + x.eta : '') });
+      issueList(k).forEach(function (x) {
+        if (!x.risk) return; risky.push(x.title);
+        out.push({ title: (isStr(x.key) ? x.key + ' ' : '') + x.title, desc: isStr(x.note) ? x.note : '', where: isStr(x.eta) ? '예상 ' + x.eta : '' });
       });
       (Array.isArray(d.plan) ? d.plan : []).forEach(function (m) {
         if (!m || m.state !== 'risk' || !isStr(m.text)) return;
-        var dup = risky.some(function (t) { return (isStr(m.date) && t.indexOf(m.date) >= 0) || t.indexOf(m.text) >= 0; });
-        if (!dup) out.push({ kind: 'risk', title: (isStr(m.date) ? m.date + ' ' : '') + m.text, desc: isStr(m.detail) ? m.detail : '', where: projName(k) + ' 일정' });
+        if (risky.some(function (t) { return (isStr(m.date) && t.indexOf(m.date) >= 0) || t.indexOf(m.text) >= 0; })) return;
+        out.push({ title: (isStr(m.date) ? m.date + ' ' : '') + m.text, desc: isStr(m.detail) ? m.detail : '', where: '일정' });
       });
     });
-    allRows().forEach(function (r) {
-      if (r.role === 'coordinator' || stageOf(r) !== 'ask' || openItemsFor(r).length) return;
-      out.unshift({ kind: 'ask', title: r.title, desc: r.note, where: '세션이 내 답을 기다림' });
-    });
-    ITEMS.forEach(function (it) { if (phase(it.id) === 'failed') out.unshift({ kind: 'ask', title: '전달 실패: ' + it.short, desc: '다시 보내거나 총괄 세션 대화창에서 "' + BOARD.reply + '"라고 말해 주세요', where: projName(it.project) }); });
     return out;
   }
+  function unitHtml(u) {
+    var lab = u.short || u.key || '';
+    var inner = '<b>' + esc(lab) + '</b><span>' + esc(u.title) + '</span>';
+    return u.url && isHttps(u.url) ? '<a class="unit" href="' + esc(u.url) + '" target="_blank" rel="noopener" title="' + esc((u.key ? u.key + ' ' : '') + u.title) + '">' + inner + '</a>'
+      : '<span class="unit" title="' + esc(u.title) + '">' + inner + '</span>';
+  }
   function renderBlocked() {
-    if (!statusLoaded) return '<div class="sh"><h2>막힌 것·위험</h2></div><div class="empty">불러오는 중…</div>';
-    var b = blockers();
-    var html = '<div class="sh"><h2>' + (b.length ? '막힌 것·위험 <span class="n-warn">' + b.length + '건</span>' : '막힌 일이 없습니다') + '</h2></div>';
-    if (!b.length) return html + '<p class="calm">위험 표시된 이슈·일정과 답을 기다리는 세션이 여기에 모입니다.</p>';
-    return html + '<ul class="blk">' + b.map(function (x) {
-      return '<li class="' + x.kind + '"><span class="dot" aria-hidden="true"></span><span class="t">' + lk(x.title) + '</span>' +
-        (x.desc ? '<span class="d" title="' + esc(x.desc) + '">' + lk(x.desc) + '</span>' : '') + '<span class="w">' + esc(x.where) + '</span></li>';
-    }).join('') + '</ul>';
+    if (!statusLoaded) return '<div class="sh"><h2>지금 막고 있는 것</h2></div><div class="empty">불러오는 중…</div>';
+    var ws = waits(), rs = risks(), held = 0;
+    ws.forEach(function (w) { if (w.label !== '내 결정') held += w.n; });
+    var recorded = progKeys().some(function (k) { return issueList(k).some(function (x) { return x.hasOwnProperty('waitsOn'); }); });
+    var html = '<div class="sh"><h2>' + (ws.length || !recorded ? '지금 막고 있는 것' : '기다리는 일이 없습니다') + '</h2>' +
+      (ws.length ? '<span class="sub">' + (held ? '일 ' + held + '건이 ' + ws.filter(function (w) { return w.label !== '내 결정'; }).length + '가지를 기다립니다' : '') + '</span>' : '') + '</div>';
+    html += '<div class="blk2">';
+    if (ws.length) {
+      html += '<ul class="waits">' + ws.map(function (w) {
+        var go = w.label === '내 결정' ? ' data-go="' + esc((ITEMS.filter(function (it) { return phase(it.id) === 'wait'; })[0] || {}).id ? 'd' + ITEMS.filter(function (it) { return phase(it.id) === 'wait'; })[0].id : '') + '"' : '';
+        return '<li class="w ' + w.kind + '"><div class="wl"><b>' + esc(w.label) + '</b><span class="wk">' + esc(WAIT_KINDS[w.kind] || '') + (w.since ? ' · ' + esc(since(w.since)) : '') + '</span></div>' +
+          '<div class="wn"><b>' + w.n + '</b>건</div>' +
+          '<div class="wu">' + (w.label === '내 결정' ? '<button class="btn sm primary"' + go + '>결정 ' + w.n + '건 고르기</button>' : w.units.map(unitHtml).join('')) + '</div></li>';
+      }).join('') + '</ul>';
+    } else {
+      html += '<p class="calm">' + (recorded ? '모든 일이 진행 중이고 무엇을 기다리는 일은 없습니다.' : '아직 기록이 없습니다. 이슈마다 무엇을 기다리는지(시험 차례, 배포, 사람 답)가 적히면 여기에 묶여 보입니다.') + '</p>';
+    }
+    if (rs.length) {
+      html += '<div class="risks"><h3>위험 <span class="n-warn">' + rs.length + '</span></h3><ul class="blk">' + rs.map(function (x) {
+        return '<li><span class="dot" aria-hidden="true"></span><span class="t">' + lk(x.title) + '</span>' + (x.desc ? '<span class="d" title="' + esc(x.desc) + '">' + lk(x.desc) + '</span>' : '') + (x.where ? '<span class="w">' + esc(x.where) + '</span>' : '') + '</li>';
+      }).join('') + '</ul></div>';
+    }
+    return html + '</div>';
   }
 
-  // ---------- ③ 이슈 진행 ----------
-  var openRows = {};  // 펼친 이슈 줄(다시 그려도 유지)
-  document.addEventListener('toggle', function (e) { var t = e.target; if (t && t.getAttribute && t.hasAttribute('data-rk')) openRows[t.getAttribute('data-rk')] = t.open; }, true);
+  // ---------- ③ 이슈 진행: 단계(또는 group)별 묶음 ----------
   var STEPS = ['설계', '구현', '시험', 'main 머지', 'cnvs 배포', '사람 테스트', '끝'];
-  var STEP_HEAD = ['설계', '구현', '시험', '머지', '배포', '확인', '끝'];  // 표 머리글용(칸이 좁음). 전체 이름은 title로
+  var STEP_SHORT = ['설계', '구현', '시험', '머지', '배포', '사람', '끝'];  // 좁을 때 표 머리글
+  var openRows = {};  // 펼친 묶음·줄(다시 그려도 유지)
+  document.addEventListener('toggle', function (e) { var t = e.target; if (t && t.getAttribute && t.hasAttribute('data-rk')) openRows[t.getAttribute('data-rk')] = t.open; }, true);
   function progKeys() { return laneKeys().filter(function (k) { var d = STATUS[k]; return d && ((Array.isArray(d.issues) && d.issues.length) || (Array.isArray(d.plan) && d.plan.length)); }); }
   // "12-14", "12-15~22", "1-27", "12-12 아침" → 그 날짜(올해, 반년 넘게 지났으면 내년). 못 읽으면 null
   function mdDate(s) {
@@ -803,11 +895,43 @@ details.row > summary:hover { background: hsl(var(--muted) / .6); }
   }
   function daysFromToday(d) { var a = new Date(); a.setHours(0, 0, 0, 0); return Math.round((d - a) / 86400000); }
   function firstStep(s) { return String(s || '').split(/\s*(?:→|->)\s*/)[0]; }
+  function stepOf(x) { return typeof x.step === 'number' ? Math.max(0, Math.min(STEPS.length - 1, x.step)) : -1; }
   function track(stp, risk) {
     var cls = 'trk' + (risk ? ' risk' : '') + (stp === STEPS.length - 1 ? ' end' : '');
     return '<span class="' + cls + '" role="img" aria-label="단계 ' + (stp >= 0 ? esc(STEPS[stp]) : '모름') + '">' + STEPS.map(function (n, i) {
       return '<i class="' + (i < stp ? 'ok' : i === stp ? 'cur' : '') + '" title="' + esc(n) + '"></i>';
-    }).join('') + '<span class="lb">' + (stp >= 0 ? esc(STEPS[stp]) : '') + '</span></span>';
+    }).join('') + '</span>';
+  }
+  function etaText(list) {
+    var ds = list.map(function (x) { return isStr(x.eta) ? x.eta : ''; }).filter(Boolean);
+    if (!ds.length) return '—';
+    var uniq = ds.filter(function (v, i) { return ds.indexOf(v) === i; });
+    if (uniq.length === 1) return uniq[0];
+    var days0 = uniq.map(function (v) { return v.replace(/\s.*$/, ''); }).filter(function (v, i, a) { return a.indexOf(v) === i; });
+    if (days0.length === 1) return days0[0];
+    var sorted = uniq.map(function (v) { return { v: v, d: mdDate(v) }; }).filter(function (o) { return o.d; }).sort(function (a, b) { return a.d - b.d; });
+    return sorted.length ? sorted[0].v.replace(/\s.*$/, '') + '~' + sorted[sorted.length - 1].v.replace(/\s.*$/, '') : uniq[0];
+  }
+  function groupsOf(iss) {
+    var g = {}, order = [];
+    iss.forEach(function (x) {
+      var id = isStr(x.group) ? 'g:' + x.group.trim() : 's:' + stepOf(x);
+      if (!g[id]) { g[id] = { id: id, label: isStr(x.group) ? x.group.trim() : '', step: stepOf(x), list: [] }; order.push(id); }
+      g[id].list.push(x);
+      if (isStr(x.group)) g[id].step = Math.min(g[id].step < 0 ? 99 : g[id].step, stepOf(x));
+    });
+    return order.map(function (id) { return g[id]; }).sort(function (a, b) { return b.step - a.step; });
+  }
+  function memberRow(key, x) {
+    var stp = stepOf(x), due = mdDate(x.eta), late = due && stp < STEPS.length - 1 && daysFromToday(due) < 0;
+    var rk = 'i|' + key + '|' + (isStr(x.key) && x.key ? x.key : x.title);
+    var keyHtml = isStr(x.key) ? (isHttps(x.url) ? '<a class="k" href="' + esc(x.url) + '" target="_blank" rel="noopener">' + esc(x.key) + '</a>' : '<span class="k">' + esc(x.key) + '</span>') : '';
+    return '<details class="mrow" data-rk="' + esc(rk) + '"' + (openRows[rk] ? ' open' : '') + '><summary><span class="mr">' +
+      '<span class="nm" title="' + esc(x.title) + '">' + (x.risk ? '<span class="flag" aria-label="위험"></span>' : '') + keyHtml + esc(x.title) + '</span>' +
+      '<span class="nx">' + (isStr(x.waitsOn) ? '<span class="wt">' + esc(x.waitsOn) + ' 기다림</span>' : '') + (isStr(x.next) ? '<b>다음</b>' + esc(firstStep(x.next)) : '') + '</span>' +
+      '<span class="eta' + (late ? ' late' : '') + '">' + esc(isStr(x.eta) ? x.eta : '—') + (late ? ' 지남' : '') + '</span></span></summary>' +
+      '<dl class="rmore">' + (isStr(x.note) ? '<dt>지금</dt><dd>' + lk(x.note) + '</dd>' : '') + (isStr(x.next) ? '<dt>다음</dt><dd>' + lk(x.next) + '</dd>' : '') +
+      (isStr(x.waitsOn) ? '<dt>기다림</dt><dd>' + esc(x.waitsOn) + (x.waitSince ? ' · ' + esc(since(x.waitSince)) : '') + '</dd>' : '') + '</dl></details>';
   }
   function renderIssueBlock(key) {
     var d = STATUS[key];
@@ -819,25 +943,23 @@ details.row > summary:hover { background: hsl(var(--muted) / .6); }
       ((links.length || arts.length) ? '<span class="lnk">' + links.map(function (l) { return '<a href="' + esc(l.url) + '" target="_blank" rel="noopener">' + esc(l.label) + '</a>'; }).join('') +
         (arts.length ? '<button class="linkbtn" data-go="art-' + esc(key) + '">산출물 ' + arts.length + '건</button>' : '') + '</span>' : '') + '</div>' +
       (isStr(d.goal) ? '<p class="goal">' + lk(d.goal) + '</p>' : '');
-    var iss = Array.isArray(d.issues) ? d.issues.filter(function (x) { return x && isStr(x.title); }) : [];
+    var iss = issueList(key);
     if (!iss.length) return html + '<p class="calm">이슈 진행 표가 아직 없습니다.</p></div>';
-    var cnt = {}, risk = 0;
-    iss.forEach(function (x) { var s = typeof x.step === 'number' ? Math.max(0, Math.min(STEPS.length - 1, x.step)) : -1; if (s >= 0) cnt[s] = (cnt[s] || 0) + 1; if (x.risk) risk++; });
-    html += '<div class="tally">' + Object.keys(cnt).map(Number).sort(function (a, b) { return b - a; }).map(function (s) { return '<span>' + esc(STEPS[s]) + ' <b>' + cnt[s] + '</b></span>'; }).join('') +
-      (risk ? '<span class="n-warn">위험 <b class="n-warn">' + risk + '</b></span>' : '') + '</div>';
-    html += '<div class="it" role="list" aria-label="이슈별 진행"><div class="ihd" aria-hidden="true"><span>일 · 다음</span><span class="stg">' + STEP_HEAD.map(function (n, i) { return '<span title="' + esc(STEPS[i]) + '">' + esc(n) + '</span>'; }).join('') + '</span><span class="eta">예상</span></div>';
-    iss.forEach(function (x) {
-      var stp = typeof x.step === 'number' ? Math.max(0, Math.min(STEPS.length - 1, x.step)) : -1;
-      var due = mdDate(x.eta), late = due && stp < STEPS.length - 1 && daysFromToday(due) < 0;
-      var keyHtml = isStr(x.key) ? (isHttps(x.url) ? '<a class="k" href="' + esc(x.url) + '" target="_blank" rel="noopener">' + esc(x.key) + '</a>' : '<span class="k">' + esc(x.key) + '</span>') : '';
-      var rk = key + '|' + (isStr(x.key) && x.key ? x.key : x.title);
-      html += '<details class="row" role="listitem" data-rk="' + esc(rk) + '"' + (openRows[rk] ? ' open' : '') + '><summary><span class="ir">' +
-        '<span class="nm" title="' + esc(x.title) + '">' + (x.risk ? '<span class="flag" aria-label="위험"></span>' : '') + keyHtml + esc(x.title) + '</span>' +
-        track(stp, !!x.risk) +
-        (isStr(x.next) ? '<span class="nx" title="' + esc(x.next) + '"><b>다음</b>' + esc(firstStep(x.next)) + '</span>' : '') +
-        '<span class="eta' + (late ? ' late' : '') + '">' + esc(isStr(x.eta) ? x.eta : '—') + (late ? ' 지남' : '') + '</span></span></summary>' +
-        '<dl class="rmore">' + (isStr(x.note) ? '<dt>지금</dt><dd>' + lk(x.note) + '</dd>' : '') + (isStr(x.next) ? '<dt>다음</dt><dd>' + lk(x.next) + '</dd>' : '') +
-        '<dt>단계</dt><dd>' + (stp >= 0 ? esc(STEPS[stp]) + ' (' + (stp + 1) + '/' + STEPS.length + ')' : '모름') + '</dd></dl></details>';
+    html += '<div class="it"><div class="ghd" aria-hidden="true"><span class="stg">' + STEPS.map(function (n, i) { return '<span title="' + esc(n) + '"><em class="f">' + esc(n) + '</em><em class="s">' + esc(STEP_SHORT[i]) + '</em></span>'; }).join('') + '</span><span>묶음</span><span class="eta">예상</span></div>';
+    groupsOf(iss).forEach(function (g) {
+      var rk = 'g|' + key + '|' + g.id, one = g.list.length === 1, x0 = g.list[0];
+      var risk = g.list.some(function (x) { return x.risk; });
+      var nexts = g.list.map(function (x) { return firstStep(x.next); }).filter(Boolean);
+      var sameNext = nexts.length === g.list.length && nexts.every(function (n) { return n === nexts[0]; }) ? nexts[0] : '';
+      var title = g.label || (g.step >= 0 ? STEPS[g.step] + ' 단계' : '단계 모름');
+      html += '<details class="grp' + (risk ? ' risky' : '') + '" data-rk="' + esc(rk) + '"' + (openRows[rk] ? ' open' : '') + '><summary><span class="gr">' +
+        track(g.step, risk) +
+        '<span class="gt"><span class="gn">' + esc(title) + ' <b>' + g.list.length + '건</b></span>' +
+        '<span class="gm">' + (one ? '<span class="one">' + (isStr(x0.key) ? '<span class="k">' + esc(x0.key) + '</span>' : '') + esc(x0.title) + '</span>'
+          : g.list.map(function (x) { return '<span class="chip' + (x.risk ? ' r' : '') + '" title="' + esc((x.key ? x.key + ' ' : '') + x.title) + '">' + (shortKey(x) ? '<b>' + esc(shortKey(x)) + '</b>' : '') + '<span class="ct">' + esc(x.title) + '</span></span>'; }).join('')) + '</span>' +
+        (sameNext && !one ? '<span class="gx"><b>다음</b>모두 ' + esc(sameNext) + '</span>' : '') + '</span>' +
+        '<span class="eta">' + esc(etaText(g.list)) + '</span></span></summary>' +
+        '<div class="members">' + g.list.map(function (x) { return memberRow(key, x); }).join('') + '</div></details>';
     });
     return html + '</div></div>';
   }
@@ -845,7 +967,7 @@ details.row > summary:hover { background: hsl(var(--muted) / .6); }
     if (!statusLoaded) return '<div class="sh"><h2>이슈 진행</h2></div><div class="empty">' + (dbState === 'off' ? '저장소에 연결되지 않았습니다' : '불러오는 중…') + '</div>';
     var keys = progKeys();
     if (!keys.length) return '<div class="sh"><h2>세션 상태</h2><span class="sub">진행 표가 아직 없어 세션 상태를 바로 보입니다</span></div><div class="kscroll">' + renderKanban() + '</div>';
-    var html = '<div class="sh"><h2>이슈 진행</h2><span class="sub">줄을 누르면 지금 상황과 다음 일이 펼쳐집니다</span></div>' + keys.map(renderIssueBlock).join('');
+    var html = '<div class="sh"><h2>이슈 진행</h2><span class="sub">같은 단계끼리 묶었습니다. 묶음을 누르면 이슈가, 이슈를 누르면 지금 상황이 펼쳐집니다</span></div>' + keys.map(renderIssueBlock).join('');
     var rest = laneKeys().filter(function (k) { return keys.indexOf(k) < 0; }).map(function (k) { return esc(projName(k)) + ' 세션 ' + issueRows(k).length + '개'; });
     if (rest.length) html += '<p class="noprog">진행 표가 없는 프로젝트: ' + rest.join(' · ') + ' — 아래 "세션 상태"에서 봅니다.</p>';
     return html;
@@ -926,6 +1048,7 @@ details.row > summary:hover { background: hsl(var(--muted) / .6); }
   function drawSides() {
     renderTop();
     document.getElementById('sec-dec').innerHTML = renderDecisions();
+    document.getElementById('band').classList.toggle('nodec', itemsLoaded && !ITEMS.length && !BAD.length);
     document.getElementById('sec-blk').innerHTML = renderBlocked();
     document.getElementById('sec-iss').innerHTML = renderIssues();
     document.getElementById('sec-plan').innerHTML = renderPlan();
