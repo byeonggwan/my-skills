@@ -195,8 +195,6 @@ span.ik[data-href] { cursor: pointer; }
   .waits { display: block; }
   .waits .w { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "wl wn" "wu wu"; padding: 10px 14px; }
   .waits .wl { display: block; } .waits .wl b { display: block; }
-  .unit b + span { display: none; }
-  .w.user .unit b + span { display: inline; }
 }
 .wl { grid-area: wl; } .wn { grid-area: wn; } .wu { grid-area: wu; }
 .wl b { display: block; font-size: 16px; line-height: 1.35; }
@@ -208,7 +206,7 @@ span.ik[data-href] { cursor: pointer; }
 .wu { display: flex; flex-wrap: wrap; gap: 6px; }
 .unit { display: inline-flex; align-items: baseline; gap: 6px; max-width: 100%; padding: 4px 10px; border-radius: 6px; background: hsl(var(--muted)); font-size: 14px; text-decoration: none; color: inherit; }
 .unit b { flex: none; font-variant-numeric: tabular-nums; }
-.unit span { color: hsl(var(--muted-foreground)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.unit span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 a.unit:hover { background: hsl(var(--selected)); }
 .risks h3 { margin: 0 0 8px; font-size: 16px; font-weight: 750; }
 .blk { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
@@ -286,29 +284,31 @@ details.mrow > summary::before { left: 12px; top: 18px; }
   .mr { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "nm eta" "nx nx"; }
   .mr .nm { grid-area: nm; white-space: normal; } .mr .nx { grid-area: nx; white-space: normal; } .mr .eta { grid-area: eta; }
   .members { margin-left: 8px; }
-  .chip b + .ct { display: none; }
-  .gm.solo .chip b + .ct { display: inline; }
   .ph .lnk { margin-left: 0; width: 100%; }
 }
 
 /* ---------- ④ 일정 ---------- */
 .tl { list-style: none; margin: 0; padding: 0; position: relative; }
 .tl::before { content: ""; position: absolute; left: 89px; top: 10px; bottom: 10px; width: 2px; background: hsl(var(--border)); }
-.tl li { position: relative; display: grid; grid-template-columns: 78px 24px minmax(0, 1fr); gap: 0; padding: 6px 0; }
+.tl li { position: relative; display: grid; grid-template-columns: 78px 24px minmax(0, 1fr) 56px; grid-template-areas: "dt mk tx dl"; gap: 0; padding: 7px 0; }
+.tl .dt { grid-area: dt; } .tl .mk { grid-area: mk; } .tl .tx { grid-area: tx; }
 .tl .dt { font-size: 15px; font-weight: 750; font-variant-numeric: tabular-nums; white-space: nowrap; text-align: right; padding-right: 2px; }
 .tl .mk { position: relative; }
 .tl .mk::after { content: ""; position: absolute; left: 5px; top: 7px; width: 10px; height: 10px; border-radius: 50%; border: 2px solid hsl(var(--muted-foreground)); background: hsl(var(--background)); }
 .tl li.now .mk::after { background: hsl(var(--now)); border-color: hsl(var(--now)); width: 14px; height: 14px; left: 3px; top: 5px; }
 .tl li.risk .mk::after { background: hsl(var(--warn)); border-color: hsl(var(--warn)); }
 .tl li.done .mk::after { background: hsl(var(--border)); border-color: hsl(var(--border)); }
-.tl .tx { font-size: 15px; line-height: 1.45; }
+.tl .tx { font-size: 15px; line-height: 1.45; min-width: 0; }
+.tl .tt { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; }
 .tl li.done .tx, .tl li.done .dt { color: hsl(var(--muted-foreground)); }
 .tl li.now .tx { font-weight: 700; }
-.tl .tg { font-size: 12.5px; font-weight: 700; margin-right: 6px; }
-.tl li.now .tg { color: hsl(var(--now)); }
-.tl li.risk .tg { color: hsl(var(--warn)); }
-.tl .dd { display: block; font-size: 13.5px; color: hsl(var(--muted-foreground)); font-weight: 400; }
-.tl .dl { font-size: 13px; color: hsl(var(--muted-foreground)); font-weight: 600; white-space: nowrap; margin-left: 6px; }
+.tl .pt { display: inline-flex; align-items: center; padding: 0 8px; border-radius: 999px; font-size: 12.5px; font-weight: 700; line-height: 1.7; white-space: nowrap; background: hsl(var(--muted)); color: hsl(var(--muted-foreground)); }
+.tl .pt.ok { background: hsl(var(--ok-muted)); color: hsl(var(--ok)); }
+.tl .pt.now { background: hsl(var(--now) / .12); color: hsl(var(--now)); }
+.tl .pt.risk { background: hsl(var(--warn-muted)); color: hsl(var(--warn)); }
+.tl .dd { display: block; margin-top: 1px; font-size: 14px; font-weight: 400; color: hsl(var(--foreground) / .72); }
+.tl li.done .dd { color: hsl(var(--muted-foreground)); }
+.tl .dl { grid-area: dl; text-align: right; font-size: 13.5px; font-weight: 650; color: hsl(var(--muted-foreground)); font-variant-numeric: tabular-nums; white-space: nowrap; padding-top: 1px; }
 .plan + .plan { margin-top: 28px; }
 .plan h3 { margin: 0 0 8px; font-size: 16px; font-weight: 750; }
 
@@ -420,7 +420,7 @@ details.mrow > summary::before { left: 12px; top: 18px; }
   .grid { gap: 28px; padding-top: 20px; }
   .sh h2 { font-size: 19px; }
   .tl::before { left: 11px; }
-  .tl li { grid-template-columns: 24px minmax(0, 1fr); grid-template-areas: "mk dt" "mk tx"; padding: 5px 0; }
+  .tl li { grid-template-columns: 24px minmax(0, 1fr) auto; grid-template-areas: "mk dt dl" "mk tx tx"; padding: 6px 0; }
   .tl .dt { grid-area: dt; text-align: left; font-size: 14px; }
   .tl .mk { grid-area: mk; }
   .tl .tx { grid-area: tx; }
@@ -508,7 +508,7 @@ details.mrow > summary::before { left: 12px; top: 18px; }
   }
   function fresh(iso, ms) { var t = Date.parse(iso); return !isNaN(t) && Date.now() - t < ms; }
   function saveDraft() { try { localStorage.setItem('draft', JSON.stringify(draft)); } catch (e) {} }
-  function projName(key) { return (PROJECTS[key] && isStr(PROJECTS[key].name)) ? PROJECTS[key].name : key; }
+  function projName(key) { return (PROJECTS[key] && isStr(PROJECTS[key].name)) ? PROJECTS[key].name.replace(/\s*\([A-Z][A-Z0-9]*\)\s*$/, '') : key; }
   function projOrder(key) { var o = PROJECTS[key] && PROJECTS[key].order; return typeof o === 'number' ? o : 999; }
   function keySort(a, b) { return projOrder(a) - projOrder(b) || (a < b ? -1 : a > b ? 1 : 0); }
   var ICON = {
@@ -778,10 +778,9 @@ details.mrow > summary::before { left: 12px; top: 18px; }
   // ---------- 위 띠 ----------
   function renderTop() {
     var live;
-    if (dbState === 'off') live = '<span class="live off"><i></i>저장소에 연결되지 않았습니다. 페이지를 다시 열어 주세요</span>';
+    if (dbState === 'off') live = '<span class="live off"><i></i>연결 끊김</span>';
     else if (!itemsLoaded || !statusLoaded) live = '<span class="live">불러오는 중…</span>';
-    else live = liveOn() ? '<span class="live"><i></i>세션 상태 실시간 · ' + esc(rel(LIVE.updatedAt)) + ' 확인</span>'
-      : '<span class="live off"><i></i>세션 상태는 총괄 세션이 적은 기준(전달 프로그램 꺼짐)</span>';
+    else live = liveOn() ? '<span class="live"><i></i>실시간</span>' : '<span class="live off"><i></i>실시간 꺼짐</span>';
     var acts = '';
     if (installState === 'available') acts += '<button class="btn sm" id="install">' + ICON.win + '데스크톱 앱으로 설치</button>';
     else if (installState === 'installed' && desktop && !desktop.window) acts += '<button class="btn sm" id="install">' + ICON.win + '앱 창으로 열기</button>';
@@ -793,15 +792,15 @@ details.mrow > summary::before { left: 12px; top: 18px; }
   var GO_LABEL = { wait: '고르기', saved: '고름 · 다시 보기', sent: '보냄 · 보기', failed: '다시 보내기', routed: '전달됨 · 보기' };
   function renderDecisions() {
     var waitN = countPhase('wait'), pending = countPending();
-    var head = '<div class="sh"><h2>' + (!itemsLoaded ? '결정' : waitN ? '결정 <span class="n-alarm">' + waitN + '건</span>이 답을 기다립니다' : ITEMS.length ? '고를 결정은 다 골랐습니다' : '기다리는 결정이 없습니다') + '</h2>' +
+    var head = '<div class="sh"><h2>' + (!itemsLoaded ? '결정' : waitN ? '고를 결정 <span class="n-alarm">' + waitN + '건</span>' : '고를 결정 없음') + '</h2>' +
       '<span class="r">' + (pending ? '<button class="btn primary sm" data-go="summary">' + ICON.send + '보낼 내용 확인 (' + pending + ')</button>' : (ITEMS.length ? '<button class="linkbtn" data-go="summary">보낼 내용 확인</button>' : '')) + '</span></div>';
     if (!itemsLoaded) return head + '<div class="empty">' + (dbState === 'off' ? '저장소에 연결되지 않았습니다' : '불러오는 중…') + '</div>';
-    if (!ITEMS.length && !BAD.length) return '<p class="decline"><b>고를 결정 없음</b><span>새 결정이 오면 이 자리에 카드로 올라옵니다</span></p>';
+    if (!ITEMS.length && !BAD.length) return '<p class="decline"><b>고를 결정 없음</b></p>';
     var html = head + '<div class="dcards">';
     ITEMS.forEach(function (it) {
       var p = phase(it.id), rec = it.options.filter(function (o) { return o.mine; })[0];
       html += '<button class="dc" data-go="d' + esc(it.id) + '">' +
-        '<span class="meta"><span class="pj">' + esc(projName(it.project)) + '</span><span>' + lkb(issueKeyOf(it.issue)) + '</span><span class="sp"></span>' + (p !== 'wait' ? phaseBadge(it.id) : '') + ageBadge(it) + '</span>' +
+        '<span class="meta"><span class="pj">' + esc(projName(it.project)) + '</span><span class="sp"></span>' + (p !== 'wait' ? phaseBadge(it.id) : '') + ageBadge(it) + '</span>' +
         '<h3>' + lkb(it.short) + '</h3>' +
         '<p class="q">' + lkb(it.title) + '</p>' +
         (rec ? '<span class="rec"><b>추천 ' + esc(rec.label) + '</b><span>' + lkb(rec.title) + '</span></span>' : '') +
@@ -829,15 +828,15 @@ details.mrow > summary::before { left: 12px; top: 18px; }
     progKeys().forEach(function (k) {
       issueList(k).forEach(function (x) {
         if (!isStr(x.waitsOn)) return;
-        add(x.waitsOn.trim(), WAIT_KINDS[x.waitKind] ? x.waitKind : 'queue', { key: x.key || '', url: x.url || '', title: x.title, short: shortKey(x) }, x.waitSince);
+        add(x.waitsOn.trim(), WAIT_KINDS[x.waitKind] ? x.waitKind : 'queue', { key: x.key || '', url: x.url || '', title: x.title }, x.waitSince);
       });
     });
     allRows().forEach(function (r) {
       if (r.role === 'coordinator' || stageOf(r) !== 'ask' || openItemsFor(r).length) return;
       var k = issueKey(r.title);
-      add('내 답(세션이 물음)', 'user', { key: k, url: k ? issueUrl(k) : '', title: r.note || r.title, short: k ? k.replace(/^.*-/, '') : '' }, r.lastActivityAt);
+      add('내 답', 'user', { key: k, url: k ? issueUrl(k) : '', title: r.note || r.title.replace(/^[A-Z][A-Z0-9]*-\d+\s*/, '') }, r.lastActivityAt);
     });
-    ITEMS.forEach(function (it) { if (phase(it.id) === 'failed') add('전달 실패(다시 보내기)', 'user', { key: issueKeyOf(it.issue), url: '', title: it.short, short: '' }, ''); });
+    ITEMS.forEach(function (it) { if (phase(it.id) === 'failed') add('전달 실패', 'user', { key: issueKeyOf(it.issue), url: '', title: it.short }, ''); });
     var out = order.map(function (l) { var w = g[l]; w.units = w.units.filter(Boolean); w.n = w.units.length; return w; });
     return out.sort(function (a, b) { return (a.kind === 'user' ? 0 : 1) - (b.kind === 'user' ? 0 : 1) || b.n - a.n; });
   }
@@ -852,37 +851,33 @@ details.mrow > summary::before { left: 12px; top: 18px; }
       var d = STATUS[k], risky = [];
       issueList(k).forEach(function (x) {
         if (!x.risk) return; risky.push(x.title);
-        out.push({ title: (isStr(x.key) ? x.key + ' ' : '') + x.title, desc: isStr(x.note) ? x.note : '', where: isStr(x.eta) ? '예상 ' + x.eta : '' });
+        out.push({ title: x.title, desc: isStr(x.note) ? x.note : '' });
       });
       (Array.isArray(d.plan) ? d.plan : []).forEach(function (m) {
         if (!m || m.state !== 'risk' || !isStr(m.text)) return;
         if (risky.some(function (t) { return (isStr(m.date) && t.indexOf(m.date) >= 0) || t.indexOf(m.text) >= 0; })) return;
-        out.push({ title: (isStr(m.date) ? m.date + ' ' : '') + m.text, desc: isStr(m.detail) ? m.detail : '', where: '일정' });
+        out.push({ title: (isStr(m.date) ? m.date + ' ' : '') + m.text, desc: isStr(m.detail) ? m.detail : '' });
       });
     });
     return out;
   }
   function unitHtml(u) {
-    var lab = u.short || u.key || '';
-    var inner = '<b>' + esc(lab) + '</b><span>' + esc(u.title) + '</span>';
+    var inner = '<span>' + esc(u.title) + '</span>';
     return u.url && isHttps(u.url) ? '<a class="unit" href="' + esc(u.url) + '" target="_blank" rel="noopener" title="' + esc((u.key ? u.key + ' ' : '') + u.title) + '">' + inner + '</a>'
       : '<span class="unit" title="' + esc(u.title) + '">' + inner + '</span>';
   }
   function renderBlocked() {
     if (!statusLoaded) return '<div class="sh"><h2>지금 막고 있는 것</h2></div><div class="empty">불러오는 중…</div>';
-    var ws = waits(), rs = risks(), held = 0;
-    ws.forEach(function (w) { held += w.n; });
-    var recorded = progKeys().some(function (k) { return issueList(k).some(function (x) { return x.hasOwnProperty('waitsOn'); }); });
-    var html = '<div class="sh"><h2>' + (ws.length || rs.length || !recorded ? '지금 막고 있는 것' : '기다리는 일이 없습니다') + '</h2>' +
-      (ws.length || rs.length ? '<span class="sub">' + [ws.length ? '기다림 ' + ws.length + '가지 · ' + held + '건' : '', rs.length ? '위험 ' + rs.length : ''].filter(Boolean).join(' · ') + '</span>' : '') + '</div>';
+    var ws = waits(), rs = risks();
+    if (!ws.length && !rs.length) return '<p class="decline"><b>막고 있는 것 없음</b></p>';
+    var html = '<div class="sh"><h2>지금 막고 있는 것</h2></div>';
     html += '<div class="blk2">';
-    if (!ws.length) html += '<p class="calm">' + (recorded ? '모든 일이 진행 중이고 무엇을 기다리는 일은 없습니다.' : '아직 기록이 없습니다. 이슈마다 무엇을 기다리는지(시험 차례, 배포, 사람 답)가 적히면 여기에 묶여 보입니다.') + '</p>';
     if (ws.length || rs.length) {
       html += '<ul class="waits">' + rs.map(function (x) {
-        return '<li class="w risk"><div class="wl"><b>' + lk(x.title) + '</b>' + (x.where ? '<span class="wk">' + esc(x.where) + '</span>' : '') + '</div>' +
+        return '<li class="w risk"><div class="wl"><b>' + lk(x.title) + '</b></div>' +
           '<div class="wn">위험</div><div class="wu">' + (x.desc ? '<span class="wd">' + lk(x.desc) + '</span>' : '') + '</div></li>';
       }).join('') + ws.map(function (w) {
-        return '<li class="w ' + w.kind + '"><div class="wl"><b>' + esc(w.label) + '</b><span class="wk">' + esc(WAIT_KINDS[w.kind] || '') + (w.since ? ' · ' + esc(since(w.since)) : '') + '</span></div>' +
+        return '<li class="w ' + w.kind + '"><div class="wl"><b>' + esc(w.label) + '</b></div>' +
           '<div class="wn"><b>' + w.n + '</b>건</div>' +
           '<div class="wu">' + w.units.map(unitHtml).join('') + '</div></li>';
       }).join('') + '</ul>';
@@ -935,13 +930,13 @@ details.mrow > summary::before { left: 12px; top: 18px; }
   function memberRow(key, x) {
     var stp = stepOf(x), due = mdDate(x.eta), late = due && stp < STEPS.length - 1 && daysFromToday(due) < 0;
     var rk = 'i|' + key + '|' + (isStr(x.key) && x.key ? x.key : x.title);
-    var keyHtml = isStr(x.key) ? (isHttps(x.url) ? '<a class="k" href="' + esc(x.url) + '" target="_blank" rel="noopener">' + esc(x.key) + '</a>' : '<span class="k">' + esc(x.key) + '</span>') : '';
+    var keyHtml = isStr(x.key) ? (isHttps(x.url) ? '<a href="' + esc(x.url) + '" target="_blank" rel="noopener">' + esc(x.key) + '</a>' : esc(x.key)) : '';
     return '<details class="mrow" data-rk="' + esc(rk) + '"' + (openRows[rk] ? ' open' : '') + '><summary><span class="mr">' +
-      '<span class="nm" title="' + esc(x.title) + '">' + (x.risk ? '<span class="flag" aria-label="위험"></span>' : '') + keyHtml + esc(x.title) + '</span>' +
+      '<span class="nm" title="' + esc(x.title) + '">' + (x.risk ? '<span class="flag" aria-label="위험"></span>' : '') + esc(x.title) + '</span>' +
       '<span class="nx">' + (isStr(x.waitsOn) ? '<span class="wt">' + esc(x.waitsOn) + ' 기다림</span>' : '') + (isStr(x.next) ? '<b>다음</b>' + esc(firstStep(x.next)) : '') + '</span>' +
       '<span class="eta' + (late ? ' late' : '') + '">' + esc(isStr(x.eta) ? x.eta : '—') + (late ? ' 지남' : '') + '</span></span></summary>' +
       '<dl class="rmore">' + (isStr(x.note) ? '<dt>지금</dt><dd>' + lk(x.note) + '</dd>' : '') + (isStr(x.next) ? '<dt>다음</dt><dd>' + lk(x.next) + '</dd>' : '') +
-      (isStr(x.waitsOn) ? '<dt>기다림</dt><dd>' + esc(x.waitsOn) + (x.waitSince ? ' · ' + esc(since(x.waitSince)) : '') + '</dd>' : '') + '</dl></details>';
+      (isStr(x.waitsOn) ? '<dt>기다림</dt><dd>' + esc(x.waitsOn) + '</dd>' : '') + (keyHtml ? '<dt>Jira</dt><dd>' + keyHtml + '</dd>' : '') + '</dl></details>';
   }
   function renderIssueBlock(key) {
     var d = STATUS[key];
@@ -949,23 +944,23 @@ details.mrow > summary::before { left: 12px; top: 18px; }
     var links = (PROJECTS[key] && Array.isArray(PROJECTS[key].links)) ? PROJECTS[key].links.filter(function (l) { return l && isStr(l.label) && isHttps(l.url); }) : [];
     var arts = artifactsFor(key);
     var html = '<div class="proj" id="pg-' + esc(key) + '"><div class="ph"><h3>' + esc(projName(key)) + '</h3>' +
-      '<span class="fresh' + (old ? ' old' : '') + '">' + (isNaN(t) ? '갱신 시각 없음' : esc(rel(d.updatedAt)) + ' 갱신') + '</span>' +
+      (old ? '<span class="fresh old">' + (isNaN(t) ? '갱신 안 됨' : esc(rel(d.updatedAt)) + ' 갱신') + '</span>' : '') +
       ((links.length || arts.length) ? '<span class="lnk">' + links.map(function (l) { return '<a href="' + esc(l.url) + '" target="_blank" rel="noopener">' + esc(l.label) + '</a>'; }).join('') +
         (arts.length ? '<button class="linkbtn" data-go="art-' + esc(key) + '">산출물 ' + arts.length + '건</button>' : '') + '</span>' : '') + '</div>' +
       (isStr(d.goal) ? '<p class="goal">' + lk(d.goal) + '</p>' : '');
     var iss = issueList(key);
-    if (!iss.length) return html + '<p class="calm">이슈 진행 표가 아직 없습니다.</p></div>';
-    html += '<div class="it"><div class="ghd" aria-hidden="true"><span class="stg">' + STEPS.map(function (n, i) { return '<span title="' + esc(n) + '"><em class="f">' + esc(n) + '</em><em class="s">' + esc(STEP_SHORT[i]) + '</em></span>'; }).join('') + '</span><span>묶음</span><span class="eta">예상</span></div>';
+    if (!iss.length) return html + '</div>';
+    html += '<div class="it"><div class="ghd" aria-hidden="true"><span class="stg">' + STEPS.map(function (n, i) { return '<span title="' + esc(n) + '"><em class="f">' + esc(n) + '</em><em class="s">' + esc(STEP_SHORT[i]) + '</em></span>'; }).join('') + '</span><span></span><span class="eta">예상</span></div>';
     groupsOf(iss).forEach(function (g) {
       var rk = 'g|' + key + '|' + g.id, one = g.list.length === 1, x0 = g.list[0];
       var risk = g.list.some(function (x) { return x.risk; });
       var nexts = g.list.map(function (x) { return firstStep(x.next); }).filter(Boolean);
       var sameNext = nexts.length === g.list.length && nexts.every(function (n) { return n === nexts[0]; }) ? nexts[0] : '';
-      var title = g.label || (g.step >= 0 ? STEPS[g.step] + ' 단계' : '단계 모름');
+      var title = g.label || (g.step >= 0 ? STEPS[g.step] : '단계 모름');
       html += '<details class="grp' + (risk ? ' risky' : '') + '" data-rk="' + esc(rk) + '"' + (openRows[rk] ? ' open' : '') + '><summary><span class="gr">' +
         track(g.step, risk) +
         '<span class="gt"><span class="gn">' + esc(title) + ' <b>' + g.list.length + '건</b></span>' +
-        '<span class="gm' + (one ? ' solo' : '') + '">' + (g.list.map(function (x) { return '<span class="chip' + (x.risk ? ' r' : '') + '" title="' + esc((x.key ? x.key + ' ' : '') + x.title) + '">' + (shortKey(x) ? '<b>' + esc(shortKey(x)) + '</b>' : '') + '<span class="ct">' + esc(x.title) + '</span></span>'; }).join('')) + '</span>' +
+        '<span class="gm' + (one ? ' solo' : '') + '">' + (g.list.map(function (x) { return '<span class="chip' + (x.risk ? ' r' : '') + '" title="' + esc((x.key ? x.key + ' ' : '') + x.title) + '">' + '<span class="ct">' + esc(x.title) + '</span></span>'; }).join('')) + '</span>' +
         (sameNext && !one ? '<span class="gx"><b>다음</b>모두 ' + esc(sameNext) + '</span>' : '') + '</span>' +
         '<span class="eta">' + esc(etaText(g.list)) + '</span></span></summary>' +
         '<div class="members">' + g.list.map(function (x) { return memberRow(key, x); }).join('') + '</div></details>';
@@ -975,30 +970,38 @@ details.mrow > summary::before { left: 12px; top: 18px; }
   function renderIssues() {
     if (!statusLoaded) return '<div class="sh"><h2>이슈 진행</h2></div><div class="empty">' + (dbState === 'off' ? '저장소에 연결되지 않았습니다' : '불러오는 중…') + '</div>';
     var keys = progKeys();
-    if (!keys.length) return '<div class="sh"><h2>세션 상태</h2><span class="sub">진행 표가 아직 없어 세션 상태를 바로 보입니다</span></div><div class="kscroll">' + renderKanban() + '</div>';
-    var html = '<div class="sh"><h2>이슈 진행</h2><span class="sub">같은 단계끼리 묶었습니다. 묶음을 누르면 이슈가, 이슈를 누르면 지금 상황이 펼쳐집니다</span></div>' + keys.map(renderIssueBlock).join('');
-    var rest = laneKeys().filter(function (k) { return keys.indexOf(k) < 0; }).map(function (k) { return esc(projName(k)) + ' 세션 ' + issueRows(k).length + '개'; });
-    if (rest.length) html += '<p class="noprog">진행 표가 없는 프로젝트: ' + rest.join(' · ') + ' — 아래 "세션 상태"에서 봅니다.</p>';
+    if (!keys.length) return '<div class="sh"><h2>세션 상태</h2></div><div class="kscroll">' + renderKanban() + '</div>';
+    var html = '<div class="sh"><h2>이슈 진행</h2></div>' + keys.map(renderIssueBlock).join('');
     return html;
   }
 
   // ---------- ④ 일정 ----------
+  // 일정 상태 말: plan[].tag(짧은 상태 말)·tone(ok|now|risk). tag가 없으면 detail 끝의 상태 말을 떼어 씀
+  var PLAN_TONE = [[/(위험|지연|막힘|늦음)/, 'risk'], [/(진행|중$)/, 'now'], [/(끝|완료|준비됨|통과|확정)$/, 'ok']];
+  function toneOf(t) { for (var i = 0; i < PLAN_TONE.length; i++) if (PLAN_TONE[i][0].test(t)) return PLAN_TONE[i][1]; return ''; }
+  function planTag(m) {
+    var tag = isStr(m.tag) ? m.tag.trim() : '', detail = isStr(m.detail) ? m.detail.trim() : '';
+    if (!tag && detail) {
+      var x = /^(.*?)[\s,·]*(준비됨|통과|완료|확정|진행 중|지연 위험|위험)$/.exec(detail);
+      if (x) { tag = x[2]; detail = x[1]; }
+    }
+    var tone = { ok: 'ok', now: 'now', risk: 'risk' }[m.tone] || (tag ? toneOf(tag) : '');
+    return { tag: tag, tone: tone, detail: detail };
+  }
   function renderPlan() {
     if (!statusLoaded) return '';
     var keys = progKeys().filter(function (k) { return Array.isArray(STATUS[k].plan) && STATUS[k].plan.length; });
     if (!keys.length) return '';
-    var nextOne = null;
-    keys.forEach(function (k) { STATUS[k].plan.forEach(function (m) { if (!nextOne && m && m.state === 'next' && isStr(m.text)) nextOne = m; }); });
-    var html = '<div class="sh"><h2>일정</h2>' + (nextOne ? '<span class="sub">다음: ' + esc(nextOne.date || '') + ' ' + esc(nextOne.text) + '</span>' : '') + '</div>';
+    var html = '<div class="sh"><h2>일정</h2></div>';
     keys.forEach(function (k) {
       var plan = STATUS[k].plan.filter(function (m) { return m && isStr(m.text); });
       html += '<div class="plan">' + (keys.length > 1 ? '<h3>' + esc(projName(k)) + '</h3>' : '') + '<ol class="tl">' + plan.map(function (m) {
         var st = m.state === 'done' || m.state === 'now' || m.state === 'risk' ? m.state : 'next';
-        var tag = { done: '끝', now: '지금', risk: '위험', next: '' }[st];
-        var d = mdDate(m.date), n = d ? daysFromToday(d) : null;
+        var d = mdDate(m.date), n = d ? daysFromToday(d) : null, pt = planTag(m);
         return '<li class="' + st + '"><span class="dt">' + esc(isStr(m.date) ? m.date : '') + '</span><span class="mk" aria-hidden="true"></span><span class="tx">' +
-          (tag ? '<span class="tg">' + tag + '</span>' : '') + lk(m.text) + (st === 'next' && n != null && n > 0 ? '<span class="dl">' + n + '일 뒤</span>' : '') +
-          (isStr(m.detail) ? '<span class="dd">' + lk(m.detail) + '</span>' : '') + '</span></li>';
+          '<span class="tt"><span>' + lk(m.text) + '</span>' + (pt.tag ? '<span class="pt ' + pt.tone + '">' + esc(pt.tag) + '</span>' : '') + '</span>' +
+          (pt.detail ? '<span class="dd">' + lk(pt.detail) + '</span>' : '') + '</span>' +
+          '<span class="dl">' + (st === 'next' && n != null && n > 0 ? n + '일 뒤' : '') + '</span></li>';
       }).join('') + '</ol></div>';
     });
     return html;
