@@ -7,7 +7,7 @@
 찾는 것:
     middle_dot   문장부호로 쓴 가운뎃점(·, ㆍ)
     dash         문장 안의 대시(—, –, 앞뒤에 공백이 있는 -)
-    paren_aside  한글이 든 괄호 덧붙임
+    paren_aside  한글이 든 괄호 덧붙임. 날짜의 요일 "(화)"와 줄 첫머리의 짧은 꼬리표 "(현황)"은 뺀다
     paren_other  그 밖의 괄호. 식별자, 약어, 출처면 그대로 둔다
     alias        내부 별칭으로 보이는 표기(B안, 1차 안, M2, c1, run-b)
 
@@ -38,6 +38,7 @@ CHECKS = [
     ("alias", re.compile(r"(?<![A-Za-z0-9_가-힣-])(?:[A-Z]안|[0-9]차\s?안|[A-Z][0-9]{1,2}|[a-z][0-9]|run-[a-z0-9]+)(?![A-Za-z0-9_-])")),
 ]
 ORDER = [name for name, _ in CHECKS]
+FORMAT_PAREN_RE = re.compile(r"\((?:월|화|수|목|금|토|일)\)")
 BLOCK_TAGS = {"p", "li", "tr", "td", "th", "h1", "h2", "h3", "h4", "div", "section", "br", "summary", "caption"}
 
 
@@ -106,6 +107,8 @@ def analyze(lines: list[str]) -> list[dict]:
         masked = mask(line)
         for name, pattern in CHECKS:
             for m in pattern.finditer(masked):
+                if name == "paren_aside" and (FORMAT_PAREN_RE.fullmatch(m.group(0)) or (masked[: m.start()].strip(" -*>#|") == "" and len(m.group(0)) <= 10)):
+                    continue  # 날짜의 요일 표기와 줄 첫머리의 짧은 꼬리표 "(현황)"은 양식 표기다
                 hits.append({"line": no, "col": m.start() + 1, "kind": name, "match": m.group(0), "text": line.strip()[:120]})
     return hits
 
