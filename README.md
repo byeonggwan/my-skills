@@ -7,6 +7,7 @@
 | 경로 | 내용 |
 | --- | --- |
 | `skills/` | 범용 스킬. 환경 전용 파일은 각 스킬의 `local/`에 두며 이 저장소에 넣지 않는다 |
+| `output-styles/` | 사용자 출력 스타일. `Concise Korean`은 짧게, 결론부터, 글쓰기 프로필을 응답에 적용한다 |
 | `tools/pre-commit` | 금지어 검사 훅. `ln -s ../../tools/pre-commit .git/hooks/pre-commit` |
 | `settings.env.example.json` | settings.json에 넣을 환경변수 예시 |
 
@@ -45,3 +46,7 @@ ln -s ../../tools/pre-commit ~/.claude/.git/hooks/pre-commit
 | shadcn | github.com/shadcn-ui/ui (설치 시점·커밋은 폴더의 LOCAL-CHANGES.md) |
 
 designing-with-uupm-and-shadcn은 위 두 스킬이 설치되어 있어야 한다. 포함된 Pretendard 글꼴은 OFL-1.1(`fonts/LICENSE.txt`)이다.
+
+## 출처 고지
+
+`skills/writing-profile`과 `skills/korean-report-artifact`는 [gigio1023/gigio-skills](https://github.com/gigio1023/gigio-skills)(MIT)의 copydesk, write-issue, work-status, results-report, korean-gov-report를 한국어로 다시 쓰고 줄였다. 그대로 복사한 파일의 저작권 고지는 각 스킬의 `LICENSE.gigio-skills`에 있다.
