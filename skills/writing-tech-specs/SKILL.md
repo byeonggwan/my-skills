@@ -75,14 +75,25 @@ mermaid 원문은 `<script type="text/plain" class="flow-src">`에 넣는다. �
 
 1. `template.html`을 scratchpad의 새 폴더 `index.html`로 복사한다. `{{ }}` 자리표시자와 `<!-- 안내: -->` 주석을 모두 실제 내용으로 바꾸거나 지운다. 예시 항목 개수는 내용대로 늘리고 줄인다. `{{이슈 주소}}`는 프로젝트 부록(CLAUDE.md나 프로젝트 메모리)에 적힌 이슈 트래커 주소로 채우고, 부록에 없으면 사용자에게 묻는다. 이 문서 전용 CSS가 필요하면 `<style>` 끝에 모은다.
 2. 검사: `node ~/.claude/skills/writing-tech-specs/check-techspec.mjs <file>` 오류 0. Atlassian이 아닌 이슈 트래커를 쓰면 `TECHSPEC_TRACKER_HOSTS=host1,host2`로 허용 호스트를 넘긴다. 자리표시자, 절 순서, 링크 대상, 질문·위험 번호와 필드, 띠·목차·묶음 건수, 상태 단어와 질문의 일치, 격자 점, 대안 채택 수, 외부 스크립트, 작성 과정 메타를 본다.
-3. 미리보기: `--preview <폴더>/_preview.html`로 감싼 파일을 만들고, 폴더에 `fonts/`를 복사한 뒤 scratchpad에서 `python3 -m http.server`를 띄운다(snap Chromium은 `/tmp`를 `file://`로 못 읽는다). `chromium --headless=new --no-sandbox --hide-scrollbars --virtual-time-budget=20000 --window-size=1280,9000 --screenshot=<홈 아래 경로>`로 1280·375 폭을 본다. 흐름도를 크게 보려면 `.hero,.state,.rail,#background,#goals{display:none}`를 넣은 사본을 캡처한다(해시로 스크롤한 캡처는 빈 화면이 나온다). 가로 넘침은 `document.documentElement.scrollWidth`로 확인한다(headless 창은 최소 500px).
-4. 발행: 글꼴을 `<폴더>/fonts/`에 복사하고 `Artifact publish`(`icon: "blueprint"`, `label: <이슈 키>`, description 한 문장, 첫 발행이면 `files={"fonts/PretendardVariable.woff2": "<폴더>/fonts/PretendardVariable.woff2"}`).
-5. Jira 댓글(처음 발행 때 한 번, 묻지 않음): 본문은 `테크 스펙: <이슈 이름>` 한 줄과 URL 한 줄. 이미 같은 URL 댓글이 있으면 달지 않는다. Jira 쓰기를 조율 세션이 맡는 프로젝트면 조율 세션에 요청한다.
-6. 회신: URL + 상태 단어 + 검토 중 질문 제목 목록. 검토 중 질문은 프로젝트 규칙대로 결정 대기함에도 올렸는지 함께 알린다.
+3. 글 점검: `python3 ~/.claude/skills/korean-report-artifact/scripts/list_labels.py <file>`로 이름표(절 제목, 카드 제목, 표 머리, 칩)를 뽑아 본문 없이 읽고, 쓴 사람이 만든 범주 이름은 분야 용어나 대상의 평범한 이름으로 바꾼다. `python3 ~/.claude/skills/writing-profile/scripts/check_marks.py <file>`로 가운뎃점, 대시, 괄호 덧붙임, 내부 별칭을 찾아 다시 읽는다. 그다음 `writing-profile`의 `references/cold-reader.md`대로 새 맥락 subagent에게 "설계 논의를 보지 못했고 이 문서로 구현하거나 승인할 개발자" 역할로 `list_labels.py <file> --text` 결과를 읽힌다. 독자가 추측해야 했던 것은 문서에 넣고, 사용자만 답할 수 있는 것은 열린 질문(검토 중)으로 올린다.
+4. 미리보기: `--preview <폴더>/_preview.html`로 감싼 파일을 만들고, 폴더에 `fonts/`를 복사한 뒤 scratchpad에서 `python3 -m http.server`를 띄운다(snap Chromium은 `/tmp`를 `file://`로 못 읽는다). `chromium --headless=new --no-sandbox --hide-scrollbars --virtual-time-budget=20000 --window-size=1280,9000 --screenshot=<홈 아래 경로>`로 1280·375 폭을 본다. 흐름도를 크게 보려면 `.hero,.state,.rail,#background,#goals{display:none}`를 넣은 사본을 캡처한다(해시로 스크롤한 캡처는 빈 화면이 나온다). 가로 넘침은 `document.documentElement.scrollWidth`로 확인한다(headless 창은 최소 500px).
+5. 발행: 글꼴을 `<폴더>/fonts/`에 복사하고 `Artifact publish`(`icon: "blueprint"`, `label: <이슈 키>`, description 한 문장, 첫 발행이면 `files={"fonts/PretendardVariable.woff2": "<폴더>/fonts/PretendardVariable.woff2"}`).
+6. Jira 댓글(처음 발행 때 한 번, 묻지 않음): 본문은 `테크 스펙: <이슈 이름>` 한 줄과 URL 한 줄. 이미 같은 URL 댓글이 있으면 달지 않는다. Jira 쓰기를 조율 세션이 맡는 프로젝트면 조율 세션에 요청한다.
+7. 회신: URL + 상태 단어 + 검토 중 질문 제목 목록. 검토 중 질문은 프로젝트 규칙대로 결정 대기함에도 올렸는지 함께 알린다.
 
 ## 개정할 때
 
 같은 URL에 다시 발행한다. 답이 난 질문은 지우고 그 내용을 대안(채택)이나 설계에 반영한다. 번호는 다시 매기고 링크와 건수를 맞춘다(검사기가 본다). 문서 상태 단계를 옮긴다. 개정 이력은 문서에 쓰지 않는다.
+
+## 문체
+
+`~/.claude/skills/writing-profile/profile.md`를 따른다. 이 문서에서 자주 걸리는 것:
+
+- 분야 용어는 영어로 쓴다(idempotency, backoff, race condition). 일반 동사는 한국어로 쓴다.
+- 구성 요소, 선택지, 위험은 번호나 별칭(`B안`, `M2`, `Task 3`) 대신 내용으로 부른다. Q와 R 번호는 문서 안 링크용으로만 쓴다.
+- 세 줄 요약, 카드 제목, 표 칸은 가운뎃점, 대시, 괄호 덧붙임 없이 짧은 구로 쓴다.
+- 대안 카드의 버린 안과 나중 안은 제안 지위를 지킨다. 사용자가 고르지 않은 안을 채택으로 쓰지 않는다.
+- "검증", "확인"은 기준과 결과를 함께 쓸 때만 쓰고, 단서는 해당 주장 옆에 한 번만 쓴다.
 
 ## 문서에 넣지 않는 것
 

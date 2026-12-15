@@ -34,16 +34,19 @@ description: Use when the user asks for a 화면기획서 (화면 기획서, scr
 | 향후 범위 | 이번에 만들지 않는 것은 `.future`(점선 상자, "향후" 태그)로 그리고 kind를 로드맵으로 |
 | 흐름도 | **넣지 않는다.** 화면 흐름·상태 전이·처리 흐름은 테크 스펙의 "설계 한눈에"(`writing-tech-specs`)에 둔다. 사용자 지시(2026-10-20): "화면기획서 상단에 있는 flowchart 이거 어차피 안보게되거든". 화면 사이 이동은 화면 탭 순서와 `popup-caption` 문구로 드러낸다 |
 
+spot 글과 lede는 `~/.claude/skills/writing-profile/profile.md`를 따른다. 검토자가 비개발자라 코드 식별자는 쓰지 않지만 분야 용어는 영어로 쓴다. 결론과 바뀌는 것을 먼저 쓰고, "이 화면은 …을 보여 줍니다" 같은 안내 문장, 가운뎃점과 대시와 괄호 덧붙임, 내부 별칭은 쓰지 않는다. 정하지 않은 것은 지어내지 않고 "미정 · 검토 요청"으로 둔다(이 표기는 검사기가 보는 고정 문구라 가운뎃점을 유지한다).
+
 spot 글의 역할 분담: `what`은 화면에 보이는 것을 사용자 문구로, `why`는 결정 배경과 수치 근거, `data`는 데이터 출처·예외·다른 화면과의 관계. **코드 경로·필드명·에러 코드는 `data`와 `NOW`의 `<code>`에만** 둔다. 예시 수치는 예시임을 적는다.
 
 ## 만드는 순서
 
 1. `artifact-design` 스킬을 로드한다(발행 계약). template은 그 계약(doctype·html·head·body 없음, `:root` 토큰, 다크 모드 두 셀렉터, 허용 출처만, 16px 거터)을 이미 충족하므로 **둘이 어긋나 보이면 template을 따른다**.
 2. `template.html`을 스크래치 디렉터리로 복사해 `{{…}}`를 전부 채운다. `{{이슈 주소}}`는 프로젝트 부록(CLAUDE.md나 프로젝트 메모리)의 이슈 트래커 주소로 채운다. 제품 목업은 항상 라이트로 그린다. 부품 우선순위: template 범용 부품 → 제품 부품 파일 → 코드에서 확인한 구조를 그리기 위해 새로 쓴 CSS(허용된다. 이름은 짧게, `<style>` 끝의 `/* 이 문서 전용 */` 주석 아래에 모아 둔다). 부품 파일과 코드가 다르면 **코드가 맞다**. 부품 파일을 고쳐 두면 다음 사람이 덕을 본다.
-3. 검사: `node check-spots.mjs <file>` 이 오류 0이어야 한다(자리표시자·탭↔화면·spot↔SPOTS↔SCREEN_SPOTS·핀 번호·토글 화면의 now/next/NOW·외부 스크립트). 스크립트의 `NOW`·`SPOTS`·`SCREEN_SPOTS`는 template처럼 `const 이름 = {…};` 객체 리터럴로 둔다. 한 번은 렌더해 눈으로 확인한다: 파일은 html/body 없는 조각이므로 `node check-spots.mjs <file> --preview <out.html>` 로 발행 서버와 같은 래퍼를 씌운 미리보기를 만들어 연다(headless Chromium이 있으면 스크린샷 1장).
-4. Artifact 발행(`icon: "layout"`, description 한 문장). 이슈 키가 있으면 label을 이슈 키로. 글꼴은 제품과 같은 Pretendard이므로, 처음 발행할 때 `designing-with-uupm-and-shadcn`의 "글꼴: Pretendard 고정"대로 `fonts/PretendardVariable.woff2`를 `files`로 함께 넘긴다. 미리보기 파일 옆에도 `fonts/`를 복사해 둔다.
-5. **Jira 댓글(처음 발행 때 한 번, 묻지 않음).** 이슈 키가 있으면 처음 발행 직후 그 이슈에 댓글 하나를 단다. 본문은 `화면기획서: <주제>` 한 줄과 Artifact URL 한 줄뿐이다. 달기 전에 이슈 댓글에 같은 URL이 있는지 보고, 있으면 달지 않는다. 프로젝트 규칙상 Jira 쓰기를 조율 세션이 맡으면(프로젝트 부록에 적혀 있다) 직접 달지 않고 조율 세션에 이슈 키·제목·URL을 보내 요청한다. 개정해서 다시 발행할 때는 댓글을 달거나 고치지 않는다.
-6. 회신: URL 한 줄 + 화면 목록과 spot 개수 + 확인하지 못한 결정("미정"으로 둔 것) + Jira 댓글을 달았는지(또는 조율 세션에 요청했는지).
+3. 글 점검: `python3 ~/.claude/skills/korean-report-artifact/scripts/list_labels.py <file>`로 탭 이름, spot 제목, 머리 글을 뽑아 본문 없이 읽고 이름표 검사를 한다. `python3 ~/.claude/skills/writing-profile/scripts/check_marks.py <file>`로 걸린 곳을 다시 읽는다(eyebrow의 가운뎃점 구분자와 고정 문구는 둔다). 처음 발행 전에는 `writing-profile`의 `references/cold-reader.md`대로 새 맥락 subagent에게 "이 기능 논의를 보지 못한 운영 담당 검토자" 역할로 `list_labels.py <file> --text` 결과를 읽혀, 어느 화면의 무엇이 왜 바뀌는지 되살리는지 본다.
+4. 검사: `node check-spots.mjs <file>` 이 오류 0이어야 한다(자리표시자·탭↔화면·spot↔SPOTS↔SCREEN_SPOTS·핀 번호·토글 화면의 now/next/NOW·외부 스크립트). 스크립트의 `NOW`·`SPOTS`·`SCREEN_SPOTS`는 template처럼 `const 이름 = {…};` 객체 리터럴로 둔다. 한 번은 렌더해 눈으로 확인한다: 파일은 html/body 없는 조각이므로 `node check-spots.mjs <file> --preview <out.html>` 로 발행 서버와 같은 래퍼를 씌운 미리보기를 만들어 연다(headless Chromium이 있으면 스크린샷 1장).
+5. Artifact 발행(`icon: "layout"`, description 한 문장). 이슈 키가 있으면 label을 이슈 키로. 글꼴은 제품과 같은 Pretendard이므로, 처음 발행할 때 `designing-with-uupm-and-shadcn`의 "글꼴: Pretendard 고정"대로 `fonts/PretendardVariable.woff2`를 `files`로 함께 넘긴다. 미리보기 파일 옆에도 `fonts/`를 복사해 둔다.
+6. **Jira 댓글(처음 발행 때 한 번, 묻지 않음).** 이슈 키가 있으면 처음 발행 직후 그 이슈에 댓글 하나를 단다. 본문은 `화면기획서: <주제>` 한 줄과 Artifact URL 한 줄뿐이다. 달기 전에 이슈 댓글에 같은 URL이 있는지 보고, 있으면 달지 않는다. 프로젝트 규칙상 Jira 쓰기를 조율 세션이 맡으면(프로젝트 부록에 적혀 있다) 직접 달지 않고 조율 세션에 이슈 키·제목·URL을 보내 요청한다. 개정해서 다시 발행할 때는 댓글을 달거나 고치지 않는다.
+7. 회신: URL 한 줄 + 화면 목록과 spot 개수 + 확인하지 못한 결정("미정"으로 둔 것) + Jira 댓글을 달았는지(또는 조율 세션에 요청했는지).
 
 ## 개정할 때
 
