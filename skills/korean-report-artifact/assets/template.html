@@ -4,9 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>회의록 요약 LLM 시범 운영 결과</title>
-<meta name="claude:search" content="한국 공공기관 보고서 양식을 따른 개조식 보고서 한 장. 제목 상자, 요약 상자, 로마 숫자 절, 네모와 동그라미 기호 글머리, 격자 표, 결정 사항 상자, 붙임으로 이루어지며 A4 종이처럼 보인다. 브라우저 인쇄로 A4 PDF가 나온다. 개조식 보고서, 정부 보고서 양식, 한 장 보고서라고도 부른다.">
+<meta name="claude:search" content="한국 공공기관 보고서 양식을 따른 개조식 보고서 한 장. 제목 상자, 요약 상자, 로마 숫자 절, 네모와 동그라미 기호 글머리, 격자 표, 상자 도식, 막대 차트, 결정 사항 상자, 붙임으로 이루어지며 A4 종이처럼 보인다. 브라우저 인쇄로 A4 PDF가 나온다. 개조식 보고서, 정부 보고서 양식, 한 장 보고서라고도 부른다.">
 <style>
-/* 원본: gigio1023/gigio-skills korean-gov-report 템플릿(MIT). 본문 글꼴을 Pretendard로 바꾸고 화면 보기와 다크 모드를 더했다. */
+/* 원본: gigio1023/gigio-skills korean-gov-report 템플릿(MIT). 본문 글꼴을 Pretendard로 바꾸고 화면 보기와 다크 모드를 더했다.
+   글자 크기와 그림 블록은 원본의 2026-12-15 갱신을 따른다. */
 @font-face { font-family: "Pretendard Variable"; font-weight: 45 920; font-style: normal; font-display: swap;
   src: url("fonts/PretendardVariable.woff2") format("woff2-variations"), url("fonts/PretendardVariable.woff2") format("woff2"); }
 
@@ -35,8 +36,8 @@ html, body { margin: 0; padding: 0; }
 body {
   background: var(--desk);
   font-family: var(--sans);
-  font-size: 16px;
-  line-height: 1.6;
+  font-size: 15pt;
+  line-height: 1.55;
   word-break: keep-all;
   overflow-wrap: break-word;
   overflow-x: clip;
@@ -55,7 +56,8 @@ body {
   box-shadow: 0 1px 3px rgba(0,0,0,.18), 0 8px 28px rgba(0,0,0,.12);
 }
 @media (max-width: 820px) {
-  .sheet { margin: 0; padding: 20px 16px 28px; box-shadow: none; }
+  .sheet { margin: 0; padding: 20px 16px 28px; box-shadow: none; font-size: 13.5pt; }
+  .title h1.tight { white-space: normal; }
 }
 
 a { color: var(--blue); }
@@ -63,7 +65,7 @@ code { font-family: var(--mono); font-size: 0.86em; overflow-wrap: anywhere; }
 b.u { font-weight: 800; text-decoration: underline; text-underline-offset: 2px; }
 
 /* 날짜와 작성 부서 */
-.meta { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: 12.5px; color: #333; margin-bottom: 2mm; }
+.meta { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: 11.5pt; color: #333; margin-bottom: 2mm; }
 .meta .sample { color: #777; }
 
 /* 제목 상자: 이중선, 하늘색 바탕 */
@@ -76,37 +78,39 @@ b.u { font-weight: 800; text-decoration: underline; text-underline-offset: 2px; 
   padding: 3mm 4mm 3.4mm;
   margin: 2.5mm 1.2mm 6mm;
 }
-.title .pre { font-size: 14px; color: var(--blue); }
-.title h1 { margin: 1mm 0 0; font-weight: 850; font-size: clamp(21px, 4.2vw, 27px); letter-spacing: -0.02em; line-height: 1.3; color: #0d1b2e; }
-.title h1.tight { font-size: 24px; white-space: nowrap; letter-spacing: -0.04em; }
+.title .pre { font-size: 12.5pt; color: var(--blue); }
+.title h1 { margin: 1mm 0 0; font-weight: 850; font-size: clamp(18pt, 4.2vw, 22pt); letter-spacing: -0.02em; line-height: 1.3; color: #0d1b2e; }
+.title h1.tight { font-size: 20pt; white-space: nowrap; letter-spacing: -0.04em; }
 
 /* 요약 상자 */
-.summary { border: 1px solid #6d8f45; background: var(--green); padding: 2.5mm 5mm 3mm; margin-bottom: 5mm; }
-.summary .cap { text-align: center; font-weight: 800; font-size: 16px; color: #2f4f12; letter-spacing: 0.4em; margin-bottom: 1mm; }
+.summary { border: 1.2px solid #6d8f45; background: var(--green); padding: 2.5mm 5mm 3mm; margin-bottom: 5mm; }
+.summary .cap { text-align: center; font-weight: 800; font-size: 14pt; color: #2f4f12; letter-spacing: 0.4em; margin-bottom: 1mm; }
+.summary li { font-size: 14.5pt; }
 
-/* 글머리 위계: □ 주장, ○ 하위 주장, - 세부, ⇒ 귀결, ※ 조건과 근거 */
+/* 글머리 위계: □ 주장, ○ 하위 주장, - 세부, ⇒ 귀결, ※ 조건과 근거.
+   부처 보고서처럼 글자가 단계마다 작아진다: □ 15pt, ○ 14pt, -와 ⇒ 13pt, ※ 12pt */
 ul { list-style: none; margin: 0; padding: 0; }
 li { position: relative; }
-.sq > li { padding-left: 1.45em; margin-top: 1.2mm; break-inside: avoid; }
+.sq > li { padding-left: 1.45em; margin-top: 1.6mm; break-inside: avoid; }
 .sq > li::before { content: "□"; position: absolute; left: 0; }
-.ci > li { padding-left: 2.1em; margin-top: 0.4mm; }
+.ci > li { padding-left: 2.1em; margin-top: 0.4mm; font-size: 14pt; }
 .ci > li::before { content: "○"; position: absolute; left: 0.75em; }
-.da > li { padding-left: 2.7em; font-size: 15px; }
+.da > li { padding-left: 2.7em; font-size: 13pt; }
 .da > li::before { content: "-"; position: absolute; left: 1.9em; }
-.ar { padding-left: 2.7em; font-size: 15px; position: relative; }
+.ar { padding-left: 2.7em; font-size: 13pt; position: relative; }
 .ar::before { content: "⇒"; position: absolute; left: 1.45em; }
-.note { padding-left: 2.7em; font-size: 13.5px; position: relative; color: #333; margin-top: 0.8mm; }
+.note { padding-left: 2.7em; font-size: 12pt; position: relative; color: #333; margin-top: 0.8mm; }
 .note::before { content: "※"; position: absolute; left: 1.55em; }
 
 /* 절 제목: 남색 번호 칸과 밑줄 */
 h2 {
   display: flex; align-items: stretch; gap: 2.5mm;
   margin: 6mm 0 2.5mm;
-  font-weight: 800; font-size: 19px;
-  border-bottom: 1.6px solid var(--navy); padding-bottom: 0.8mm;
+  font-weight: 800; font-size: 17pt;
+  border-bottom: 2px solid var(--navy); padding-bottom: 0.8mm;
   break-after: avoid;
 }
-h2 .no { background: var(--navy); color: #fff; min-width: 1.75em; text-align: center; font-size: 17px; line-height: 1.75em; }
+h2 .no { background: var(--navy); color: #fff; min-width: 1.75em; text-align: center; font-size: 15pt; line-height: 1.75em; }
 h2 .tx { line-height: 1.6em; align-self: center; }
 
 /* 격자 표: 회색 머리줄, 위아래 이중선, 양옆 열림. 좁은 화면에서는 표만 가로로 밀린다 */
@@ -114,26 +118,70 @@ h2 .tx { line-height: 1.6em; align-self: center; }
 table.grid {
   width: 100%; border-collapse: collapse;
   border-top: 3px double #000; border-bottom: 3px double #000;
-  font-size: 13.5px; line-height: 1.45;
+  font-size: 12pt; line-height: 1.45;
 }
-table.grid th, table.grid td { border: 0.8px solid #555; padding: 1.4mm 2.2mm; vertical-align: middle; }
+table.grid th, table.grid td { border: 0.8px solid #444; padding: 1.6mm 2.4mm; vertical-align: middle; }
 table.grid tr { break-inside: avoid; }
 table.grid tr > :first-child { border-left: none; }
 table.grid tr > :last-child { border-right: none; }
-table.grid thead th { background: var(--gray); font-weight: 700; text-align: center; font-size: 14px; white-space: nowrap; }
+table.grid thead th { background: var(--gray); font-weight: 700; text-align: center; font-size: 12pt; white-space: nowrap; }
 table.grid td.k { background: #f2f2f2; font-weight: 700; text-align: center; width: 22%; }
 table.grid td.c { text-align: center; white-space: nowrap; }
 table.grid td.n { width: 6%; text-align: center; background: #f2f2f2; }
 table.grid tr.hl td { background: #eaf1fb; }
 table.grid tr.hl td.k { background: #dbe7f7; color: var(--navy); }
-.tcap { text-align: right; font-size: 12.5px; color: #333; margin-bottom: 0.8mm; }
-.keep + .sq, .sq + .keep, .sq + .tw, .note + .keep, .keep + .keep, .note + .sq { margin-top: 3mm; }
+.tcap { text-align: right; font-size: 11pt; color: #333; margin-bottom: 0.8mm; }
+.keep + .sq, .sq + .keep, .sq + .tw, .note + .keep, .keep + .keep, .note + .sq, .fig + .sq { margin-top: 3mm; }
 .keep { break-inside: avoid; }
 .pb { break-before: page; }
 
+/* 그림: 제목은 위 가운데, 단위는 위 오른쪽, 자료는 아래. 도식은 남색 머리띠를 단 상자의 줄,
+   차트는 scripts/make_chart.py가 쓰는 한 색상 SVG다. references/figures.md 참고 */
+.fig { break-inside: avoid; margin: 3mm 0 2.5mm; }
+.fig .fcap { text-align: center; font-weight: 800; font-size: 13pt; margin-bottom: 1.4mm; }
+.fig .unit { text-align: right; font-size: 11pt; margin-bottom: 0.6mm; }
+.fig .fsrc { font-size: 11pt; margin-top: 1mm; color: #222; }
+.flow { display: flex; align-items: stretch; }
+.flow .st { flex: 1; min-width: 0; border: 1.4px solid var(--navy); display: flex; flex-direction: column; background: #fff; }
+.flow .st.w { flex: 1.5; }
+.flow .st.hl { background: #eaf1fb; }
+.flow .hd { background: var(--navy); color: #fff; font-weight: 800; font-size: 12.5pt; letter-spacing: -0.02em; white-space: nowrap; text-align: center; padding: 1mm; }
+.flow .bd { flex: 1; padding: 1.8mm 2.2mm 2.2mm; font-size: 12pt; line-height: 1.45; }
+.flow .bd.c { text-align: center; }
+.flow .to { flex: 0 0 6.5mm; display: flex; align-items: center; justify-content: center; color: var(--navy); font-size: 15pt; }
+.flow .to::before { content: "▶"; }
+.flow .it { border: 0.9px solid #777; background: #f7f7f7; padding: 0.8mm 1.6mm; margin-top: 1mm; }
+.flow .it:first-child { margin-top: 0; }
+.flow .it b:first-child { color: var(--navy); }
+.flow .tag { display: inline-block; border: 0.8px solid #777; background: #fff; padding: 0 1.4mm; margin: 0.4mm 0.5mm 0.4mm 0; }
+.flow .tag.hl, .flow .it.hl { background: var(--navy); border-color: var(--navy); color: #fff; font-weight: 700; }
+.flow .it.hl b:first-child { color: #fff; }
+.fig .pt { font-weight: 700; text-decoration: underline; text-underline-offset: 1.5px; }
+svg.chart { display: block; width: 100%; height: auto; font-family: var(--sans); }
+.chart text { font-size: 14px; fill: #000; }
+.chart .ax, .chart .frame { stroke: #000; stroke-width: 1; fill: none; }
+.chart .gl { stroke: #c4c4c4; stroke-width: 0.7; }
+.chart .bar, .chart .s1 { fill: #7f99bf; }
+.chart rect.bar, .chart rect.s1, .chart rect.s2, .chart rect.s3 { stroke: #1b2f4d; stroke-width: 0.8; }
+.chart .s2 { fill: #c9d6e8; }
+.chart .s3 { fill: #3d5f8f; }
+.chart .hl { fill: var(--navy); }
+.chart .ln { fill: none; stroke: var(--navy); stroke-width: 2.4; }
+.chart .ln.s2 { stroke: #6f8bb3; stroke-dasharray: 6 3; }
+.chart .dot { fill: #fff; stroke: var(--navy); stroke-width: 1.8; }
+.chart .lg { fill: #fff; stroke: #000; stroke-width: 0.8; }
+.chart .val { font-weight: 700; }
+.chart .val.sm { font-size: 11.5px; }
+.chart .grp { font-weight: 700; }
+@media (max-width: 560px) {
+  .flow { flex-direction: column; }
+  .flow .to { flex-basis: 6mm; }
+  .flow .to::before { content: "▼"; }
+}
+
 /* 핵심 문장 상자와 결정 사항 상자 */
-.defbox { border: 1.6px solid var(--navy); background: #f3f6fb; padding: 3mm 5mm; margin: 4mm 0 2mm; line-height: 1.7; break-inside: avoid; }
-.defbox .cap { font-weight: 800; color: var(--navy); font-size: 15px; margin-bottom: 1mm; }
+.defbox { border: 1.6px solid var(--navy); background: #f3f6fb; padding: 3mm 5mm; margin: 4mm 0 2mm; line-height: 1.6; break-inside: avoid; }
+.defbox .cap { font-weight: 800; color: var(--navy); font-size: 13.5pt; margin-bottom: 1mm; }
 .decide { border: 1.2px solid var(--navy); padding: 2mm 4mm 2.5mm; break-inside: avoid; }
 .decide ol { margin: 0; padding-left: 1.4em; }
 .decide li { margin-top: 1mm; break-inside: avoid; }
@@ -142,13 +190,18 @@ table.grid tr.hl td.k { background: #dbe7f7; color: var(--navy); }
 
 /* 붙임 */
 .attach { margin-top: 8mm; }
-.attach-tag { display: inline-block; border: 1.4px solid #000; font-weight: 800; font-size: 16px; padding: 0.5mm 3.5mm; margin-bottom: 3mm; }
-.attach h3 { text-align: center; font-weight: 800; font-size: 19px; margin: 0 0 2.5mm; }
-.attach table.grid { font-size: 13px; }
+.attach-tag { display: inline-block; border: 1.4px solid #000; font-weight: 800; font-size: 14pt; padding: 0.5mm 3.5mm; margin-bottom: 3mm; }
+.attach h3 { text-align: center; font-weight: 800; font-size: 17pt; margin: 0 0 2.5mm; }
+.attach table.grid { font-size: 11pt; }
 .attach table.grid td.k { width: 24%; text-align: left; background: #f7f7f7; }
-.src { font-size: 12.5px; line-height: 1.5; margin-top: 3mm; }
+.src { font-size: 11pt; line-height: 1.5; margin-top: 3mm; }
 .src li { padding-left: 2em; margin-top: 0.6mm; overflow-wrap: anywhere; }
 .src li::before { content: attr(data-n); position: absolute; left: 0; }
+
+/* 좁은 화면: 표 글자를 줄인다. 인쇄에는 쓰이지 않는다 */
+@media screen and (max-width: 820px) {
+  table.grid, table.grid thead th, .attach table.grid { font-size: 10.5pt; }
+}
 
 /* 인쇄: 종이 장식을 걷고 @page 여백만 쓴다 */
 @media print {
@@ -207,6 +260,45 @@ table.grid tr.hl td.k { background: #dbe7f7; color: var(--navy); }
 <ul class="sq">
   <li><b>(시간)</b> 요약 1건 작성 시간이 평균 25분에서 6분으로 줄어듦
     <div class="note">시범 전 4주와 시범 기간의 같은 부서, 같은 종류 회의를 비교함. 회의 길이 차이는 보정하지 않음</div></li>
+</ul>
+<div class="fig">
+  <div class="fcap">&lt; 부서별 요약 1건 작성 시간 &gt;</div>
+  <div class="unit">(단위: 분)</div>
+  <svg class="chart" viewBox="0 0 640 200" role="img" aria-label="부서별 요약 1건 작성 시간">
+    <text x="22.2" y="180.7" text-anchor="end">0</text>
+    <line class="gl" x1="28.2" y1="140.0" x2="638.0" y2="140.0"/>
+    <text x="22.2" y="144.7" text-anchor="end">10</text>
+    <line class="gl" x1="28.2" y1="104.0" x2="638.0" y2="104.0"/>
+    <text x="22.2" y="108.7" text-anchor="end">20</text>
+    <line class="gl" x1="28.2" y1="68.0" x2="638.0" y2="68.0"/>
+    <text x="22.2" y="72.7" text-anchor="end">30</text>
+    <line class="gl" x1="28.2" y1="32.0" x2="638.0" y2="32.0"/>
+    <text x="22.2" y="36.7" text-anchor="end">40</text>
+    <text x="129.9" y="193.0" text-anchor="middle">기획팀</text>
+    <text x="333.1" y="193.0" text-anchor="middle">총무팀</text>
+    <text x="536.4" y="193.0" text-anchor="middle">연구지원팀</text>
+    <rect class="s1" x="48.6" y="75.2" width="80.3" height="100.8"/>
+    <text class="val" x="89.2" y="71.2" text-anchor="middle">28</text>
+    <rect class="s2" x="129.9" y="150.8" width="80.3" height="25.2"/>
+    <text class="val" x="170.5" y="146.8" text-anchor="middle">7</text>
+    <rect class="s1" x="251.8" y="89.6" width="80.3" height="86.4"/>
+    <text class="val" x="292.5" y="85.6" text-anchor="middle">24</text>
+    <rect class="s2" x="333.1" y="154.4" width="80.3" height="21.6"/>
+    <text class="val" x="373.8" y="150.4" text-anchor="middle">6</text>
+    <rect class="s1" x="455.1" y="96.8" width="80.3" height="79.2"/>
+    <text class="val" x="495.7" y="92.8" text-anchor="middle">22</text>
+    <rect class="s2" x="536.4" y="158.0" width="80.3" height="18.0"/>
+    <text class="val" x="577.0" y="154.0" text-anchor="middle">5</text>
+    <rect class="frame" x="28.2" y="32.0" width="609.8" height="144.0"/>
+    <rect class="lg" x="399.3" y="0.5" width="239.7" height="21.0"/>
+    <text x="537.6" y="15.0">시범 기간 6주</text>
+    <rect class="s2" x="519.6" y="4" width="12" height="11"/>
+    <text x="425.3" y="15.0">시범 전 4주</text>
+    <rect class="s1" x="407.3" y="4" width="12" height="11"/>
+  </svg>
+  <div class="fsrc">* 자료: 시범 운영 기록. 부서마다 회의 1건당 평균을 냄</div>
+</div>
+<ul class="sq">
   <li><b>(만족도)</b> 진행자 14명 가운데 12명이 확대 적용에 찬성함</li>
 </ul>
 
@@ -241,6 +333,18 @@ table.grid tr.hl td.k { background: #dbe7f7; color: var(--navy); }
     <tr><td class="k">speaker diarization 도입 뒤 확대</td><td>전사 단계에서 발언자를 구분</td><td class="c">8주 이상</td><td>회의실 녹음 장비를 바꿔야 할 수 있음</td></tr>
   </tbody>
 </table></div></div>
+<div class="fig">
+  <div class="fcap">&lt; 확대 절차. 색칠한 상자가 이번 제안 &gt;</div>
+  <div class="flow">
+    <div class="st"><div class="hd">시범 운영</div><div class="bd c">3개 부서<br>6주, 412건</div></div>
+    <div class="to"></div>
+    <div class="st"><div class="hd">확인 화면 개발</div><div class="bd c">담당자와 기한을<br>표로 확정, 3주</div></div>
+    <div class="to"></div>
+    <div class="st hl"><div class="hd">전 부서 확대</div><div class="bd c"><span class="pt">1월 18일 주부터</span></div></div>
+    <div class="to"></div>
+    <div class="st"><div class="hd">효과 재집계</div><div class="bd c">4주 뒤 내용 수정<br>비율 6%와 비교</div></div>
+  </div>
+</div>
 <ul class="sq">
   <li><b>(제안)</b> 확인 화면을 붙여 2027년 1월 18일 주부터 전 부서로 확대하고, speaker diarization은 따로 검토함</li>
   <li><b>(조건)</b> 확대 뒤 4주 동안 내용 수정 비율을 다시 집계해 6%를 넘으면 확대 범위를 다시 정함</li>

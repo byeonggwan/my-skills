@@ -5,12 +5,13 @@
       list_labels.py report.html --text    # 태그를 걷은 글, 블록마다 한 줄
       list_labels.py report.html --squares # 절 제목과 □ 줄만. □만 읽어도 논지가 이어지는지 본다
 
-이름표는 제목, 부제, 절 제목, 소제목, 표 제목, 열 머리, 행 이름(td.k), 접는 절 제목(summary),
-상자 제목(.cap), 굵은 괄호 꼬리표 "(현황)"이다. --text는 <code> 안의 글을 백틱으로 감싸 식별자 검사가 코드로 보게 한다.
+이름표는 제목, 부제, 절 제목, 소제목, 표 제목, 그림 제목(.fcap), 그림 상자 머리(.flow 안의 .hd), 열 머리,
+행 이름(td.k), 접는 절 제목(summary), 상자 제목(.cap), 굵은 괄호 꼬리표 "(현황)"이다. --text는 <code> 안의 글을 백틱으로 감싸 식별자 검사가 코드로 보게 한다.
 korean-report-artifact 말고 다른 Artifact에도 쓸 수 있다. 표준 라이브러리만 쓴다.
 
 원본: gigio1023/gigio-skills skills/additional/korean-gov-report/scripts/list_labels.py
 Copyright (c) 2026 gigio1023, MIT License (LICENSE.gigio-skills). 출력을 한국어로 바꾸고 h3, h4, summary, caption을 더했다.
+그림 제목과 그림 상자 머리는 원본의 2026-12-15 갱신을 따랐다.
 """
 from __future__ import annotations
 
@@ -42,8 +43,10 @@ class Collector(HTMLParser):
             return "절 제목"
         if tag in ("h3", "h4"):
             return "소제목"
-        if (tag == "div" and ("tcap" in names or "cap" in names)) or tag == "caption":
+        if (tag == "div" and ("tcap" in names or "cap" in names or "fcap" in names)) or tag == "caption":
             return "표와 상자 제목"
+        if tag == "div" and "hd" in names and any("flow" in c.split() for _, c in self.stack):
+            return "그림 상자 머리"
         if tag == "summary":
             return "접는 절 제목"
         if tag == "th":
@@ -153,6 +156,8 @@ class Squares(HTMLParser):
 
 
 def main() -> int:
+    if hasattr(sys.stdout, "reconfigure"):  # 한국어가 아닌 Windows에서 파이프로 받을 때
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     args = [arg for arg in sys.argv[1:] if not arg.startswith("--")]
     if len(args) != 1:
         print(__doc__.strip(), file=sys.stderr)
@@ -174,7 +179,7 @@ def main() -> int:
     if "--text" in sys.argv[1:]:
         print("\n".join(collector.text))
         return 0
-    order = ("제목", "부제", "절 제목", "소제목", "표와 상자 제목", "접는 절 제목", "열 머리", "행 이름", "괄호 꼬리표")
+    order = ("제목", "부제", "절 제목", "소제목", "표와 상자 제목", "그림 상자 머리", "접는 절 제목", "열 머리", "행 이름", "괄호 꼬리표")
     for kind in order:
         values = collector.labels.get(kind, [])
         if not values:

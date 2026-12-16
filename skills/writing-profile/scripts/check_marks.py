@@ -9,7 +9,7 @@
     dash         문장 안의 대시(—, –, 앞뒤에 공백이 있는 -)
     paren_aside  한글이 든 괄호 덧붙임. 날짜의 요일 "(화)"와 줄 첫머리의 짧은 꼬리표 "(현황)"은 뺀다
     paren_other  그 밖의 괄호. 식별자, 약어, 출처면 그대로 둔다
-    alias        내부 별칭으로 보이는 표기(B안, 1차 안, M2, c1, run-b)
+    alias        내부 별칭으로 보이는 표기(B안, 1차 안, M2, c1, run-b). 종이 크기 A3, A4, A5, B4, B5는 뺀다
 
 코드 블록, 인라인 코드, 링크 주소, URL은 건너뛴다. HTML은 style과 script를 빼고 글만 읽는다.
 검토용 목록이다. 결과가 있다고 고쳐야 하는 것은 아니고, 0건이어도 글이 좋다는 뜻은 아니다.
@@ -35,7 +35,7 @@ CHECKS = [
     ("dash", re.compile(r"[—–]|(?<=\S) - (?=\S)")),
     ("paren_aside", re.compile(r"\([^()\n]*[가-힣][^()\n]*\)")),
     ("paren_other", re.compile(r"\([^()\n가-힣]+\)")),
-    ("alias", re.compile(r"(?<![A-Za-z0-9_가-힣-])(?:[A-Z]안|[0-9]차\s?안|[A-Z][0-9]{1,2}|[a-z][0-9]|run-[a-z0-9]+)(?![A-Za-z0-9_-])")),
+    ("alias", re.compile(r"(?<![A-Za-z0-9_가-힣-])(?:[A-Z]안|[0-9]차\s?안|(?!(?:A[3-5]|B[45])(?![0-9]))[A-Z][0-9]{1,2}|[a-z][0-9]|run-[a-z0-9]+)(?![A-Za-z0-9_-])")),
 ]
 ORDER = [name for name, _ in CHECKS]
 FORMAT_PAREN_RE = re.compile(r"\((?:월|화|수|목|금|토|일)\)")
