@@ -35,7 +35,6 @@ git config core.hooksPath tools   # 금지어 검사 훅
 
 | 변수 | 쓰는 곳 | 예 |
 | --- | --- | --- |
-| `LLM_WIKI_REPO` | add-to-llm-wiki | `owner/llm-wiki` |
 | `TECHSPEC_TRACKER_HOSTS` | writing-tech-specs 검사기(Atlassian 외 이슈 트래커 허용, 선택) | `jira.example.com` |
 | `CLAUDE_CONFIG_DENYLIST` | tools/pre-commit(선택, 기본 `~/.config/claude-config/denylist`) | |
 
