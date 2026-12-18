@@ -34,7 +34,7 @@ description: Use when the user asks for a 테크 스펙 (tech spec, 설계 한 �
 
 1. 설계 원본: 워크트리의 `docs/superpowers/specs/*<이슈키>*`. 결정, API, 데이터, 마이그레이션, 실패 처리를 옮긴다.
 2. 화면기획서: `Artifact read`로 읽는다. 화면 요구가 설계에 없거나 다르면 열린 질문(검토 중)으로 올린다.
-3. 결정 상태: 프로젝트 메모리와 결정 대기함에서 사용자가 이미 정한 것과 기다리는 것을 가른다.
+3. 결정 상태: 프로젝트 메모리와 대화에서 사용자가 이미 정한 것과 기다리는 것을 가른다.
 4. 코드: 설계 원본이 기존 코드를 전제로 하는 부분만 확인한다. 원본과 코드가 다르면 열린 질문이나 위험으로 올린다.
 
 없는 내용은 지어내지 않는다. 원본에 답이 없으면 그 자체가 열린 질문이다.
@@ -78,8 +78,8 @@ mermaid 원문은 `<script type="text/plain" class="flow-src">`에 넣는다. �
 3. 글 점검: `python3 ~/.claude/skills/korean-report-artifact/scripts/list_labels.py <file>`로 이름표(절 제목, 카드 제목, 표 머리, 칩)를 뽑아 본문 없이 읽고, 쓴 사람이 만든 범주 이름은 분야 용어나 대상의 평범한 이름으로 바꾼다. `python3 ~/.claude/skills/writing-profile/scripts/check_marks.py <file>`로 가운뎃점, 대시, 괄호 덧붙임, 내부 별칭을 찾아 다시 읽는다. 그다음 `writing-profile`의 `references/cold-reader.md`대로 새 맥락 subagent에게 "설계 논의를 보지 못했고 이 문서로 구현하거나 승인할 개발자" 역할로 `list_labels.py <file> --text` 결과를 읽힌다. 독자가 추측해야 했던 것은 문서에 넣고, 사용자만 답할 수 있는 것은 열린 질문(검토 중)으로 올린다.
 4. 미리보기: `--preview <폴더>/_preview.html`로 감싼 파일을 만들고, 폴더에 `fonts/`를 복사한 뒤 scratchpad에서 `python3 -m http.server`를 띄운다(snap Chromium은 `/tmp`를 `file://`로 못 읽는다). `chromium --headless=new --no-sandbox --hide-scrollbars --virtual-time-budget=20000 --window-size=1280,9000 --screenshot=<홈 아래 경로>`로 1280·375 폭을 본다. 흐름도를 크게 보려면 `.hero,.state,.rail,#background,#goals{display:none}`를 넣은 사본을 캡처한다(해시로 스크롤한 캡처는 빈 화면이 나온다). 가로 넘침은 `document.documentElement.scrollWidth`로 확인한다(headless 창은 최소 500px).
 5. 발행: 글꼴을 `<폴더>/fonts/`에 복사하고 `Artifact publish`(`icon: "blueprint"`, `label: <이슈 키>`, description 한 문장, 첫 발행이면 `files={"fonts/PretendardVariable.woff2": "<폴더>/fonts/PretendardVariable.woff2"}`).
-6. Jira 댓글(처음 발행 때 한 번, 묻지 않음): 본문은 `테크 스펙: <이슈 이름>` 한 줄과 URL 한 줄. 이미 같은 URL 댓글이 있으면 달지 않는다. Jira 쓰기를 조율 세션이 맡는 프로젝트면 조율 세션에 요청한다.
-7. 회신: URL + 상태 단어 + 검토 중 질문 제목 목록. 검토 중 질문은 프로젝트 규칙대로 결정 대기함에도 올렸는지 함께 알린다.
+6. Jira 댓글(처음 발행 때 한 번, 묻지 않음): 본문은 `테크 스펙: <이슈 이름>` 한 줄과 URL 한 줄. 이미 같은 URL 댓글이 있으면 달지 않는다.
+7. 회신: URL + 상태 단어 + 검토 중 질문 제목 목록.
 
 ## 개정할 때
 
@@ -97,7 +97,7 @@ mermaid 원문은 `<script type="text/plain" class="flow-src">`에 넣는다. �
 
 ## 문서에 넣지 않는 것
 
-작성 과정(누가 리뷰했는지, Codex·세션 의견, 리뷰 횟수), 원본 경로·커밋, 결정 대기함 링크. 리뷰가 찾은 문제는 문제 그 자체로 위험이나 질문에 쓴다. 업계 양식에도 이런 메타 절은 없다. 링크는 화면기획서와 Jira만 둔다.
+작성 과정(누가 리뷰했는지, Codex·세션 의견, 리뷰 횟수), 원본 경로·커밋, 내부 작업 도구 링크. 리뷰가 찾은 문제는 문제 그 자체로 위험이나 질문에 쓴다. 업계 양식에도 이런 메타 절은 없다. 링크는 화면기획서와 Jira만 둔다.
 
 ## Common Mistakes
 

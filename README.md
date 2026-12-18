@@ -8,15 +8,24 @@
 | --- | --- |
 | `skills/` | 범용 스킬. 환경 전용 파일은 각 스킬의 `local/`에 두며 이 저장소에 넣지 않는다 |
 | `output-styles/` | 사용자 출력 스타일. `Concise Korean`은 짧게, 결론부터, 글쓰기 프로필을 응답에 적용한다 |
-| `tools/pre-commit` | 금지어 검사 훅. `ln -s ../../tools/pre-commit .git/hooks/pre-commit` |
+| `tools/pre-commit` | 금지어 검사 훅. `git config core.hooksPath tools`로 켠다 |
 | `settings.env.example.json` | settings.json에 넣을 환경변수 예시 |
 
-## 설치
+## 설치(Windows·Ubuntu 공통)
+
+`~/.claude` 자체를 이 저장소로 만든다. 허용 목록 `.gitignore` 덕분에 기존 인증 파일·대화 기록은 건드리지 않는다. Windows는 Git Bash에서 실행한다.
 
 ```bash
-git clone <이 저장소> ~/.claude-config && cp -rn ~/.claude-config/. ~/.claude/   # 또는 ~/.claude에서 직접 clone 후 기존 파일과 병합
-ln -s ../../tools/pre-commit ~/.claude/.git/hooks/pre-commit
+cd ~/.claude
+git init -b main
+git config core.autocrlf false   # 스크립트 줄바꿈을 LF로 유지
+git remote add origin <이 저장소>
+git fetch origin && git checkout -b main --track origin/main
+git config core.hooksPath tools   # 금지어 검사 훅
 ```
+
+- Windows: 스크립트용 Python을 설치한다(`winget install Python.Python.3.12`). 스킬 문서의 `python3`는 `python`으로 부른다.
+- `ui-ux-pro-max`, `shadcn`은 아래 "외부 스킬"대로 따로 설치한다.
 
 ## 환경변수
 
@@ -32,7 +41,7 @@ ln -s ../../tools/pre-commit ~/.claude/.git/hooks/pre-commit
 
 ## 환경마다 따로 두는 것(이 저장소 밖)
 
-- 프로젝트 부록: 이슈 트래커 주소, 배포 절차, 조율 규칙. 각 프로젝트의 `CLAUDE.md`나 프로젝트 메모리에 둔다(big-brother, writing-tech-specs, writing-screen-planning-docs가 읽는다).
+- 프로젝트 부록: 이슈 트래커 주소, 배포 절차, 조율 규칙. 각 프로젝트의 `CLAUDE.md`나 프로젝트 메모리에 둔다(writing-tech-specs, writing-screen-planning-docs가 읽는다).
 - `skills/<스킬>/local/`: 제품별 부품 목록 등(예: writing-screen-planning-docs의 `local/<저장소 이름>.md`).
 - 환경 전용 스킬: 특정 서비스의 로그인·화면 확인 절차처럼 한 환경에서만 쓰는 스킬.
 

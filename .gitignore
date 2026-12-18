@@ -13,9 +13,6 @@
 # 스킬: 범용 스킬만 추적한다.
 /skills/*
 !/skills/add-to-llm-wiki/
-!/skills/agent-work-digest/
-!/skills/big-brother/
-!/skills/building-decision-boards/
 !/skills/codex-verify/
 !/skills/create-implementation-review-docs/
 !/skills/designing-with-uupm-and-shadcn/
@@ -23,7 +20,6 @@
 !/skills/jira-rest/
 !/skills/korean-report-artifact/
 !/skills/triaging-work-as-secretary/
-!/skills/operating-orca-cli/
 !/skills/writing-screen-planning-docs/
 !/skills/writing-task-issues/
 !/skills/writing-tech-specs/

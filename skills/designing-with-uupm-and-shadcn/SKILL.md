@@ -1,6 +1,6 @@
 ---
 name: designing-with-uupm-and-shadcn
-description: Use when making or changing any UI — an Artifact page (decision board, explainer, report, dashboard), a 화면기획서 mockup, or a product screen in a project with components.json. Trial design workflow started 2026-10-08.
+description: Use when making or changing any UI — an Artifact page (explainer, report, dashboard), a 화면기획서 mockup, or a product screen in a project with components.json. Trial design workflow started 2026-10-08.
 ---
 
 # 틀은 ui-ux-pro-max, 구현은 shadcn (시험 운영)
@@ -21,13 +21,13 @@ description: Use when making or changing any UI — an Artifact page (decision b
 
 | 대상 | ui-ux-pro-max | shadcn |
 | --- | --- | --- |
-| Artifact (제품과 무관한 페이지: 결정 대기함, 설명, 보고서, 현황판) | 전부 씁니다. `--design-system`으로 스타일, 색, 효과를 정합니다. 본문 글꼴은 아래 "글꼴: Pretendard 고정"을 따르고, 검색 결과의 글꼴 짝은 쓰지 않습니다. | 빌드 단계가 없습니다. 그래서 shadcn 토큰 구조(`--background`, `--foreground`, `--muted`… HSL 변수)와 Tailwind CDN `cdn.tailwindcss.com/3.4.17`으로 컴포넌트 모양과 styling 규칙을 옮깁니다. 색 값은 ui-ux-pro-max 결과를 토큰에 넣습니다. |
+| Artifact (제품과 무관한 페이지: 설명, 보고서, 현황판) | 전부 씁니다. `--design-system`으로 스타일, 색, 효과를 정합니다. 본문 글꼴은 아래 "글꼴: Pretendard 고정"을 따르고, 검색 결과의 글꼴 짝은 쓰지 않습니다. | 빌드 단계가 없습니다. 그래서 shadcn 토큰 구조(`--background`, `--foreground`, `--muted`… HSL 변수)와 Tailwind CDN `cdn.tailwindcss.com/3.4.17`으로 컴포넌트 모양과 styling 규칙을 옮깁니다. 색 값은 ui-ux-pro-max 결과를 토큰에 넣습니다. |
 | 화면기획서 목업 | `--domain ux`, `--stack shadcn`, 체크리스트만 씁니다. `--design-system`으로 색과 글꼴을 바꾸지 **않습니다**. 목업은 실제 제품과 같아 보여야 하기 때문입니다. | 제품의 실제 토큰(`client/src/index.css`, `tailwind.config.js`)과 설치된 컴포넌트(`client/src/components/ui`) 모양을 그대로 옮깁니다. |
 | 실제 제품 (`components.json`이 있는 프로젝트) | 화면기획서와 같습니다. `--persist`는 쓰지 않습니다. 쓰면 저장소에 `design-system/`이 생깁니다. | shadcn 스킬 규칙을 따르되, 프로젝트 관례(CLAUDE.md, 기존 컴포넌트, i18n)와 충돌하면 **기존 관례가 우선**입니다. 새 컴포넌트를 `npx shadcn@latest add`로 추가하는 일은 제품 변경이므로 계획서에 적은 뒤에 진행합니다. 프리셋 `apply`, `init`, `--overwrite`는 사용자 승인 없이 쓰지 않습니다. |
 
 ## 글꼴: Pretendard 고정
 
-2026-10-13 사용자 지시로, 이 스킬이 다루는 모든 페이지(Artifact, 화면기획서, 결정 대기함)의 본문 글꼴을 **Pretendard Variable**로 고정합니다. 제품 화면도 Pretendard를 쓰는 프로젝트라면 목업과 제품의 글꼴이 같아집니다. `--design-system`이 다른 글꼴을 권해도 본문 글꼴은 바꾸지 않습니다. 코드용 고정폭 글꼴만 Google Fonts(IBM Plex Mono 등)를 써도 됩니다.
+2026-10-13 사용자 지시로, 이 스킬이 다루는 모든 페이지(Artifact, 화면기획서)의 본문 글꼴을 **Pretendard Variable**로 고정합니다. 제품 화면도 Pretendard를 쓰는 프로젝트라면 목업과 제품의 글꼴이 같아집니다. `--design-system`이 다른 글꼴을 권해도 본문 글꼴은 바꾸지 않습니다. 코드용 고정폭 글꼴만 Google Fonts(IBM Plex Mono 등)를 써도 됩니다.
 
 Pretendard는 Google Fonts에 없고, Artifact는 외부 스타일시트를 Google Fonts에서만 허용합니다. 그래서 글꼴 파일을 페이지와 함께 발행합니다.
 
@@ -73,9 +73,9 @@ p, li { text-wrap: pretty; }                            /* 마지막 줄에 한 
 
 ## 발행 전 캡처와 점검표
 
-발행 전에 반드시 화면을 찍어 보고, 아래 점검표로 스스로 평가해 고친 뒤 다시 찍습니다. **최소 2회** 반복합니다. 2026-12-11 통합 대기함이 "아무리 봐도 눈에 안 들어온다"는 평가를 받았습니다. 원인은 네 가지였습니다: 조금씩 덧대며 고침, 이 스킬을 읽지 않음, 렌더 결과를 보지 않고 발행, 칸마다 긴 글. Artifact 서버 안내(guide)의 "한 번만 보고 발행"보다 이 규칙이 우선합니다(사용자 지시).
+발행 전에 반드시 화면을 찍어 보고, 아래 점검표로 스스로 평가해 고친 뒤 다시 찍습니다. **최소 2회** 반복합니다. 2026-12-11 한 현황판 페이지가 "아무리 봐도 눈에 안 들어온다"는 평가를 받았습니다. 원인은 네 가지였습니다: 조금씩 덧대며 고침, 이 스킬을 읽지 않음, 렌더 결과를 보지 않고 발행, 칸마다 긴 글. Artifact 서버 안내(guide)의 "한 번만 보고 발행"보다 이 규칙이 우선합니다(사용자 지시).
 
-1. **미리보기 파일.** Artifact 파일에는 문서 뼈대가 없습니다. 발행 때 붙는 리셋을 흉내 낸 미리보기 파일을 만듭니다. `[hidden]` 규칙이 빠지면 숨겨 둔 패널이 열린 채로 찍힙니다. 저장소(`db`)를 쓰는 페이지는 실제 데이터를 `db_list`로 읽어 고정본을 만들고 가짜 `window.claude`로 넣습니다(통합 대기함은 `building-decision-boards/preview/`).
+1. **미리보기 파일.** Artifact 파일에는 문서 뼈대가 없습니다. 발행 때 붙는 리셋을 흉내 낸 미리보기 파일을 만듭니다. `[hidden]` 규칙이 빠지면 숨겨 둔 패널이 열린 채로 찍힙니다. 저장소(`db`)를 쓰는 페이지는 실제 데이터를 `db_list`로 읽어 고정본을 만들고 가짜 `window.claude`로 넣습니다.
    ```bash
    { printf '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0}[hidden]{display:none!important}</style></head><body>\n'; cat page.html; printf '</body></html>'; } > preview.html
    ```
@@ -123,7 +123,7 @@ p, li { text-wrap: pretty; }                            /* 마지막 줄에 한 
 ## 기존 규칙과의 관계
 
 - 사용자의 말과 프로젝트 규칙이 이 스킬보다 우선합니다.
-- 설명형 페이지의 가독성 기준(본문 18px 이상, 카드·선택지를 나란히 두지 않고 한 열로 쌓기)과 각 스킬의 페이지 계약(결정 대기함의 한 화면 하나, 화면기획서의 마커 구조)은 그대로 유지합니다. 이 스킬은 그 구조 위에 보이는 모양만 바꿉니다.
+- 설명형 페이지의 가독성 기준(본문 18px 이상, 카드·선택지를 나란히 두지 않고 한 열로 쌓기)과 각 스킬의 페이지 계약(화면기획서의 마커 구조 등)은 그대로 유지합니다. 이 스킬은 그 구조 위에 보이는 모양만 바꿉니다.
 - Artifact 발행 규칙(CDN 허용 목록, 다크 모드 토큰 세 블록, 16px 거터)은 그대로 지킵니다.
 
 ## 흔한 실수
@@ -136,6 +136,6 @@ p, li { text-wrap: pretty; }                            /* 마지막 줄에 한 
 | 발행할 때 `files`에 글꼴을 빠뜨림 | 첫 발행에는 반드시 넘깁니다. 빠지면 기본 글꼴로 조용히 바뀝니다 |
 | `word-break: keep-all` 없이 발행하거나 글 폭을 `ch`로 정함 | 낱말 중간에서 줄이 바뀌고 문단이 카드 폭보다 일찍 끊긴다는 지적(2026-10-27 Terra 점검 페이지). "한국어 줄바꿈" 절을 따릅니다 |
 | `ch` 대신 `40em`으로 문단 폭만 좁힘 | 카드는 페이지 폭을 쓰는데 문단만 일찍 끊겨 더 어색해집니다(2026-10-27 Terra 점검 페이지 개정 4). 폭은 래퍼 하나로 정합니다 |
-| 캡처를 보지 않고 발행하거나, 덧대 고친 뒤 다시 찍지 않음 | 2026-12-11 통합 대기함 재디자인. "발행 전 캡처와 점검표"를 최소 2회 돕니다. 발행 도구 앞의 훅(`hooks/remind-before-publish.py`)이 빠진 단계를 알립니다 |
+| 캡처를 보지 않고 발행하거나, 덧대 고친 뒤 다시 찍지 않음 | 2026-12-11 현황판 재디자인 때 지적. "발행 전 캡처와 점검표"를 최소 2회 돕니다 |
 | 이전 Artifact의 CSS를 복사해 쓰고 `ui-ux-pro-max`·`shadcn`을 로드하지 않음 | 복사한 CSS에 이 스킬보다 오래된 규칙이 남아 있습니다. "이전 페이지를 참고할 때" 절을 따릅니다 |
 | `npx shadcn@latest info`를 저장소 루트에서 실행함 | `components.json`이 있는 디렉터리(이 저장소는 `client/`)에서 실행합니다 |

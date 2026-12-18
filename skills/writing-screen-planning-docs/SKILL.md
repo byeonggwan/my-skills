@@ -46,7 +46,7 @@ spot 글의 역할 분담: `what`은 화면에 보이는 것을 사용자 문구
 4. 검사: `node check-spots.mjs <file>` 이 오류 0이어야 한다(자리표시자·탭↔화면·spot↔SPOTS↔SCREEN_SPOTS·핀 번호·토글 화면의 now/next/NOW·외부 스크립트). 스크립트의 `NOW`·`SPOTS`·`SCREEN_SPOTS`는 template처럼 `const 이름 = {…};` 객체 리터럴로 둔다. 한 번은 렌더해 눈으로 확인한다: 파일은 html/body 없는 조각이므로 `node check-spots.mjs <file> --preview <out.html>` 로 발행 서버와 같은 래퍼를 씌운 미리보기를 만들어 연다(headless Chromium이 있으면 스크린샷 1장).
 5. Artifact 발행(`icon: "layout"`, description 한 문장). 이슈 키가 있으면 label을 이슈 키로. 글꼴은 제품과 같은 Pretendard이므로, 처음 발행할 때 `designing-with-uupm-and-shadcn`의 "글꼴: Pretendard 고정"대로 `fonts/PretendardVariable.woff2`를 `files`로 함께 넘긴다. 미리보기 파일 옆에도 `fonts/`를 복사해 둔다.
 6. **Jira 댓글(처음 발행 때 한 번, 묻지 않음).** 이슈 키가 있으면 처음 발행 직후 그 이슈에 댓글 하나를 단다. 본문은 `화면기획서: <주제>` 한 줄과 Artifact URL 한 줄뿐이다. 달기 전에 이슈 댓글에 같은 URL이 있는지 보고, 있으면 달지 않는다. 프로젝트 규칙상 Jira 쓰기를 조율 세션이 맡으면(프로젝트 부록에 적혀 있다) 직접 달지 않고 조율 세션에 이슈 키·제목·URL을 보내 요청한다. 개정해서 다시 발행할 때는 댓글을 달거나 고치지 않는다.
-7. 회신: URL 한 줄 + 화면 목록과 spot 개수 + 확인하지 못한 결정("미정"으로 둔 것) + Jira 댓글을 달았는지(또는 조율 세션에 요청했는지).
+7. 회신: URL 한 줄 + 화면 목록과 spot 개수 + 확인하지 못한 결정("미정"으로 둔 것) + Jira 댓글을 달았는지.
 
 ## 개정할 때
 
