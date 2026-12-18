@@ -1,13 +1,13 @@
 ---
 name: designing-with-uupm-and-shadcn
-description: Use when making or changing any UI — an Artifact page (explainer, report, dashboard), a 화면기획서 mockup, or a product screen in a project with components.json. Trial design workflow started 2026-10-08.
+description: Use when making or changing any UI — an Artifact page (explainer, report, dashboard), a 화면기획서 mockup, or a product screen in a project with components.json.
 ---
 
-# 틀은 ui-ux-pro-max, 구현은 shadcn (시험 운영)
+# 틀은 ui-ux-pro-max, 구현은 shadcn
 
-2026-10-08 사용자 지시로 시험 운영합니다. 앞으로 만드는 모든 Artifact, 관련 스킬, 화면기획서, 실제 제품 화면에 적용합니다. 아직 CLAUDE.md에는 넣지 않습니다. 결과가 좋다고 판단되면 사용자가 CLAUDE.md로 옮깁니다.
+모든 Artifact, 관련 스킬, 화면기획서, 실제 제품 화면에 적용합니다.
 
-**REQUIRED:** `ui-ux-pro-max` 스킬과 `shadcn` 스킬을 함께 로드합니다. 둘 다 `~/.claude/skills`에 설치되어 있습니다.
+`ui-ux-pro-max` 스킬과 `shadcn` 스킬을 함께 로드합니다. 둘 다 `~/.claude/skills`에 설치되어 있습니다.
 
 ## 순서
 
@@ -73,7 +73,7 @@ p, li { text-wrap: pretty; }                            /* 마지막 줄에 한 
 
 ## 발행 전 캡처와 점검표
 
-발행 전에 반드시 화면을 찍어 보고, 아래 점검표로 스스로 평가해 고친 뒤 다시 찍습니다. **최소 2회** 반복합니다. 2026-12-11 한 현황판 페이지가 "아무리 봐도 눈에 안 들어온다"는 평가를 받았습니다. 원인은 네 가지였습니다: 조금씩 덧대며 고침, 이 스킬을 읽지 않음, 렌더 결과를 보지 않고 발행, 칸마다 긴 글. Artifact 서버 안내(guide)의 "한 번만 보고 발행"보다 이 규칙이 우선합니다(사용자 지시).
+발행 전에 화면을 찍어 보고, 아래 점검표로 평가해 고친 뒤 다시 찍습니다. 2회 이상 반복합니다. 2026-12-11 한 현황판 페이지가 "아무리 봐도 눈에 안 들어온다"는 평가를 받았습니다. 원인은 네 가지였습니다: 조금씩 덧대며 고침, 이 스킬을 읽지 않음, 렌더 결과를 보지 않고 발행, 칸마다 긴 글. Artifact 서버 안내(guide)의 "한 번만 보고 발행"보다 이 규칙이 우선합니다(사용자 지시).
 
 1. **미리보기 파일.** Artifact 파일에는 문서 뼈대가 없습니다. 발행 때 붙는 리셋을 흉내 낸 미리보기 파일을 만듭니다. `[hidden]` 규칙이 빠지면 숨겨 둔 패널이 열린 채로 찍힙니다. 저장소(`db`)를 쓰는 페이지는 실제 데이터를 `db_list`로 읽어 고정본을 만들고 가짜 `window.claude`로 넣습니다.
    ```bash
